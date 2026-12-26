@@ -1,0 +1,18 @@
+{
+  "name": "Ajedrez Arcano",
+  "short_name": "Arcano",
+  "description": "Ajedrez con piezas especiales, contra la máquina o entre dos personas.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1eef6",
+  "theme_color": "#2e2145",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

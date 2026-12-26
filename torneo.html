@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Torneo Arcano</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>#torneo{box-sizing:border-box;width:min(62rem,96vw)!important;max-height:none!important;margin:8px auto}#torneo h2{display:none}body>header{box-sizing:border-box;width:min(62rem,96vw);margin:0 auto;text-align:center}#cartel{font-weight:700;text-align:center;margin:4px}.mandos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}</style></head><body>
+<div id="toasts"></div>
+<header><h1>Torneo Arcano</h1><p id="status" role="status"></p>
+<div class="mandos"><label>Mostrar <select id="ver"><option value="duelo">1 partida por duelo</option><option value="todas">Todas las partidas</option><option value="nada">Solo calcular</option></select></label>
+<label>Ritmo <select id="paso"><option value="1200">Lento</option><option value="500" selected>Normal</option><option value="150">Rápido</option></select></label>
+<button type="button" class="t" id="saltar">⏭ Saltar partida</button><button type="button" class="t" id="mute"></button><a class="t" href="Ajedrez_Arcano.html" style="text-decoration:none">← Volver al juego</a></div></header>
+<div id="torneo" class="zone"></div>
+<main>
+<div class="col"><p id="cartel">Configura el torneo y pulsa Empezar.</p><div class="marco"><div class="filas" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div id="board" aria-label="Tablero"></div><div class="cols" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div></div>
+<aside>
+<section class="zone" id="motor"><div class="motor-cab"><b>Motor observador</b><button type="button" class="enlace" id="motor-ver">Ocultar</button></div><div id="motor-cuerpo"><div class="barra"><i id="barra-w"></i></div><b id="motor-valor"></b><p id="motor-jugada"></p><small>Calcula como ajedrez normal: ignora los poderes.</small></div></section>
+</aside>
+</main>
+<div hidden><select id="mode"><option value="cyber">Ciberamenazas</option><option value="kitchen">Cocina</option><option value="mafia">Mafia</option><option value="bugs">Insectos</option><option value="pirates">Piratas</option><option value="all">Fantasía</option><option value="sports">Deportes</option><option value="cold">Guerra fría</option><option value="billar">Billar</option><option value="egipto">Egipto</option><option value="propio">Mi ejército</option></select><select id="foe"><option value="cyber">Ciberamenazas</option><option value="kitchen">Cocina</option><option value="mafia">Mafia</option><option value="bugs">Insectos</option><option value="pirates">Piratas</option><option value="all">Fantasía</option><option value="sports">Deportes</option><option value="cold">Guerra fría</option><option value="billar">Billar</option><option value="egipto">Egipto</option><option value="propio">Mi ejército</option></select><select id="rival"><option value="4" selected>IA</option></select><button id="new"></button><button id="undo"></button><button id="pausa"></button><button id="personalizar"></button><button id="enfoque"></button><button id="crear"></button><div id="ready"></div><div id="info"></div><ul id="log"></ul><div id="promo"></div><div id="ia"><div id="bandos" hidden></div></div></div>
+<script src="dibujos.js"></script>
+<script src="juego.js"></script>
+<script src="redibujos.js"></script>
+<script src="escudos.js"></script>
+<script src="ejercito.js"></script>
+<script>
+(()=>{
+let saltada=false;
+const nom=id=>[...$('mode').options].find(o=>o.value==id).text;
+window.VISTA={
+ quiere:m=>!saltada&&($('ver').value=='todas'||$('ver').value=='duelo'&&!!m.primera),
+ inicio(s,m){limpiarFx();S=s;sel=null;moves=[];$('cartel').textContent=(m.blancas?`♔ ${nom(m.blancas)} contra ♚ ${nom(m.negras)} · `:'')+m.texto;draw()},
+ async jugada(a,m,z){limpiarFx();const news=describe(a,m,z);z.log=[...news,...(a.log||[])].slice(0,30);S=z;draw();animate(a,m,z);fx(a,m);popup(news,a,m);sound(m.cap?'cap':'move');
+  await new Promise(r=>setTimeout(r,Math.max(+$('paso').value,fxHasta-Date.now())))}
+};
+/* saltar: la partida actual se termina de calcular sin dibujarla */
+const inicio=VISTA.inicio;VISTA.inicio=(s,m)=>{saltada=false;inicio(s,m)};
+const quiere=VISTA.quiere;let actual=null;
+VISTA.quiere=m=>{if(m!==actual){actual=m;saltada=false}return quiere(m)};
+$('saltar').onclick=()=>{saltada=true;limpiarFx()};
+})();
+</script>
+<script src="torneo.js"></script>
+</body></html>
