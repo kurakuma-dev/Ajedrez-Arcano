@@ -50,7 +50,7 @@ k:['Cañones malditos','Se mueve como la dama. Carga 1 mecha por turno; con 4 di
 const promotes=p=>isP(p.t)&&!(p.t=='p'&&p.lvl);
 /* acciones que no son un movimiento: garfio y salva */
 function abilities(s,i){
- const p=s.b[i],r=i>>3,c=i%8,out=[];if(p.held)return out;
+ const p=s.b[i],r=i>>3,c=i%8,out=[];if(p.held||s.obliga?.s==p.s)return out;
  if(p.t=='h'&&!p.cd)O.forEach(([y,x])=>{for(let k=1;inb(r+y*k,c+x*k);k++){const j=(r+y*k)*8+c+x*k,q=s.b[j];if(!q)continue;
    if(q.s!=p.s&&q.t!='K')out.push({f:i,to:i,at:j,hook:[j,(r+y)*8+c+x]});break}});
  if(p.t=='k'&&p.ch>=4)A.forEach(([y,x])=>{const path=[];for(let k=1;k<5&&inb(r+y*k,c+x*k);k++)path.push((r+y*k)*8+c+x*k);
@@ -62,13 +62,22 @@ P.j=['<svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 110 6 3 3 0 010-6zM3 5l6 5h6
 P.d=['<svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 110 8 4 4 0 010-8zM4 21c0-6 4-9 8-9s8 3 8 9z"/></svg>','Célula durmiente','Peón. Puede encadenar hasta 3 capturas diagonales. Tras una cadena descansa 3 jugadas.'];P.c=['<svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zM4 7l8 7 8-7z"/></svg>','Correo diplomático','Caballo. Despacho: una pieza pegada captura y el correo ocupa su lugar. Luego descansa 4 jugadas.'];P.b=['<svg viewBox="0 0 24 24"><path d="M6 9l2-7h8l2 7h4v3H2V9zM4 15h7v4H4zM13 15h7v4h-7z"/></svg>','Agente doble','Alfil. Gastando el turno, vincula dos rivales pegados en diagonal: si cae uno, cae el otro.'];P.w=['<svg viewBox="0 0 24 24"><path d="M2 7h12v9H2zM15 10h4l3 3v3h-7zM6 16a2.5 2.5 0 110 5 2.5 2.5 0 010-5zM17 16a2.5 2.5 0 110 5 2.5 2.5 0 010-5z"/></svg>','Convoy de sabotaje','Torre. Deja una mina donde estaba (máximo 2). Al pisarla explota y arrasa las casillas vecinas, también las propias.'];P.y=['<svg viewBox="0 0 24 24"><path d="M11 1h2v5h-2zM11 18h2v5h-2zM1 11h5v2H1zM18 11h5v2h-5zM12 7a5 5 0 110 10 5 5 0 010-10z"/></svg>','Francotiradora','Dama. Dispara a la vez en dos direcciones opuestas. Tras 6 salvas vuelve a ser una dama normal.'];
 P.A=['<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 110 20 10 10 0 010-20zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>','Bola de carambola','Peón. Una vez por partida: con un rival de frente (a 1 o 2 casillas) y otro a su lado, elimina ambos.'];P.z=['<svg viewBox="0 0 24 24"><path d="M19 1l4 4-3 3-4-4zM15 5l4 4L5 23l-4-4z"/></svg>','Taco de saque','Torre. Golpea a un rival adyacente y lo lanza: cae él y la pieza con la que choca. Recarga en 3 jugadas.'];P.s=['<svg viewBox="0 0 24 24"><path d="M3 20C3 8 9 3 17 6l1-4 5 9-10 2 2-3c-6-2-8 2-8 10zM18 16a3 3 0 110 6 3 3 0 010-6z"/></svg>','Tiro de efecto','Caballo. Salta con el disparo la primera pieza de su fila o columna y derriba a la rival de detrás. Recarga en 2.'];P.i=['<svg viewBox="0 0 24 24"><path d="M2 9h13l7-3v6l-4 1a7 7 0 11-13 0H2zM10 2h3v5h-3z"/></svg>','Árbitro de mesa','Alfil. Canta falta: deshace la última jugada rival sencilla y prohíbe repetirla. Recarga en 4.'];P.x=['<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 110 20 10 10 0 010-20zM9 6a3 3 0 100 6 3 3 0 000-6z"/></svg>','Bola blanca maestra','Dama. Sin moverse, derriba la primera pieza rival visible en cada una de sus 8 líneas. Recarga en 3.'];
 P['Δ']=['','Momia','Peón. Una vez, si la capturan, renace en la segunda fila de su columna si está libre.'];P['Θ']=['','Horus','Caballo. Puede dar dos saltos en un turno y capturar en uno. Recarga en 3.'];P['Π']=['','Sacerdote del Sol','Alfil. Rayo diagonal que rebota una vez y elimina las dos primeras piezas rivales. Recarga en 2.'];P['Σ']=['','Sobek','Torre. Inunda su fila y barre a todos los rivales en ella. Recarga en 3.'];P['Ψ']=['','Sekhmet','Dama. Petrifica la primera pieza rival de cada línea: no se mueve y se desmorona en 2 jugadas. Recarga en 2.'];
-const isP=t=>t=='P'||t=='I'||t=='E'||t=='H'||t=='a'||t=='p'||t=='j'||t=='d'||t=='A'||t=='Δ',LV={Q:'R',U:'R',R:'B',T:'B'};
+/* ópera gótica: símbolos Λ Ξ Φ Ω ñ ð þ */
+[['Λ','Figura del coro','Peón. Al llegar a la quinta fila asciende y baja como dama.'],
+['Ξ','Espectro entre bambalinas','Sale por las trampillas de las 3 últimas caídas para capturar. Descansa 3 jugadas.'],
+['Φ','Musa redentora','Al capturar, devuelve como peón a una pieza aliada caída.'],
+['Ω','Titiritero de sombra','Obliga a una pieza rival a capturar un cebo. Descansa 3 jugadas.'],
+['ñ','Diva bipartita','Se divide en una mitad alfil y otra torre. Si caen ambas, queda eliminada.']].forEach(([t,n,d])=>P[t]=['',n,d]);
+P['ð']=['','Diva (mitad alfil)','Alfil. Si cae la otra mitad, vuelve a ser Diva en 2 jugadas.'];P['þ']=['','Diva (mitad torre)','Torre. Si cae la otra mitad, vuelve a ser Diva en 2 jugadas.'];
+const isP=t=>t=='Λ'||t=='P'||t=='I'||t=='E'||t=='H'||t=='a'||t=='p'||t=='j'||t=='d'||t=='A'||t=='Δ',LV={Q:'R',U:'R',R:'B',T:'B'};
 const O=[[1,0],[-1,0],[0,1],[0,-1]],X=[[1,1],[1,-1],[-1,1],[-1,-1]],A=[...O,...X],L=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
 let S,hist,sel=null,moves=[],pending=null;
 const $=id=>document.getElementById(id),inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8,other=s=>s=='w'?'b':'w';
 const at=(b,r,c)=>inb(r,c)?b[r*8+c]:undefined;
 /* PLAN PARA CUANDO SE ACABEN LAS LETRAS (todavía no hace falta)
    Hoy cada pieza es un solo carácter. Sin letras libres: se aplicó el paso 1. Egipto usa Δ Θ Π Σ Ψ.
+   Ópera gótica usa Λ Ξ Φ Ω ñ ð þ (ð y þ son las mitades de la Diva).
+   Quedan sin usar, por ejemplo: ß Γ.
 
    Paso 1: seguir con un carácter, pero fuera del alfabeto inglés (Δ Θ Λ Ξ Π Σ Φ Ψ Ω ñ ß).
      - No usar emojis: ocupan 2 posiciones y rompen las cadenas de 8 casillas de EJERCITO.
@@ -77,7 +86,7 @@ const at=(b,r,c)=>inb(r,c)?b[r*8+c]:undefined;
    Por cada pieza nueva, revisar:
      - P (icono, nombre, explicación), V (valor) y sus dibujos.
      - Listas de letras escritas a mano: isP (peones), LV (degradación),
-       'KRTZnrhtwzΣ' y 'RTZnrhtwzΣ' (enroque), 'ng', 'KQRBN' en clasica() y 'KQRBNP' en menu.js.
+       'KRTZnrhtwzΣ' y 'RTZnrhtwzΣΩ' (enroque), 'ng', 'KQRBN' en clasica() y 'KQRBNP' en menu.js.
    Por cada ejército nuevo: EJERCITO, las opciones de #mode y #foe en el HTML,
      EJ en menu.js y ESCUDOS.
 
@@ -88,13 +97,13 @@ const at=(b,r,c)=>inb(r,c)?b[r*8+c]:undefined;
 
    Interfaz: a partir de unas 12 entradas, lista de ejércitos en cuadrícula de escudos
      y pestañas por ejército en el creador. */
-const EJERCITO={cyber:['TWXUKXWT','I'],kitchen:['ZVSOKSVZ','E'],mafia:['nYLgKLYn','H'],bugs:['rqfvKfqr','a'],pirates:['holkKloh','p'],all:['RJFDKMGC','P'],sports:['tuemKeut','j'],cold:['wcbyKbcw','d'],billar:['zsixKisz','A'],egipto:['ΣΘΠΨKΠΘΣ','Δ']};
+const EJERCITO={opera:['ΩΞΦñKΦΞΩ','Λ'],cyber:['TWXUKXWT','I'],kitchen:['ZVSOKSVZ','E'],mafia:['nYLgKLYn','H'],bugs:['rqfvKfqr','a'],pirates:['holkKloh','p'],all:['RJFDKMGC','P'],sports:['tuemKeut','j'],cold:['wcbyKbcw','d'],billar:['zsixKisz','A'],egipto:['ΣΘΠΨKΠΘΣ','Δ']};
 function estadoInicial([rw,pw],[rb,pb]){
  const b=Array(64).fill(null);
  for(let c=0;c<8;c++){b[c]={t:rb[c],s:'b'};b[8+c]={t:pb,s:'b'};b[48+c]={t:pw,s:'w'};b[56+c]={t:rw[c],s:'w'}}
- const s={b,turn:'w',ep:null,half:0,rows:{w:rw,b:rb},seen:{},last:[],over:'',traps:[],pots:[],cordons:[],mines:[],rc:{w:0,b:0}};s.seen[key(s)]=1;return s}
+ const s={b,turn:'w',ep:null,half:0,rows:{w:rw,b:rb},seen:{},last:[],over:'',traps:[],pots:[],cordons:[],mines:[],rc:{w:0,b:0},tramp:[],caidas:{w:0,b:0},obliga:null};s.seen[key(s)]=1;return s}
 function start(){S=estadoInicial(EJERCITO[$('mode').value],EJERCITO[$('foe').value]);hist=[];sel=null;moves=[];pending=null;draw()}
-const key=s=>s.turn+s.ep+JSON.stringify([s.pots,s.cordons,s.mines,s.traps,s.rc,s.ban,s.b.some(p=>p?.t=='L')&&s.last])+s.b.map(p=>p?p.s+p.t+(('KRTZnrhtwzΣ'.includes(p.t)&&!p.m)?'*':'')+[p.mark,p.inf,p.lvl,p.dg,p.cd,p.back,p.orig,p.rev,p.held,p.ch,p.ammo,p.used,p.tie,p.reb]:'.').join('');
+const key=s=>s.turn+s.ep+JSON.stringify([s.pots,s.cordons,s.mines,s.traps,s.rc,s.ban,s.tramp,s.caidas,s.obliga,s.b.some(p=>p?.t=='L')&&s.last])+s.b.map(p=>p?p.s+p.t+(('KRTZnrhtwzΣ'.includes(p.t)&&!p.m)?'*':'')+[p.mark,p.inf,p.lvl,p.dg,p.cd,p.back,p.orig,p.rev,p.held,p.ch,p.ammo,p.used,p.tie,p.reb]:'.').join('');
 function guarded(b,i){const p=b[i];if(p.t=='K'||p.t=='G')return false;return A.some(([y,x])=>{const q=at(b,(i>>3)+y,i%8+x);return q&&q.t=='G'&&q.s==p.s})}
 /* movimientos sin comprobar jaque */
 function pseudo(s,i){
@@ -162,10 +171,12 @@ function pseudo(s,i){
     if(q&&(y||x)&&q.s==p.s&&q.t!='K'&&q.t!='M'&&!(isP(q.t)&&(r==0||r==7)))out.push({f:i,to:(r+y)*8+c+x,swap:true})}
    break;
   case'C':A.forEach(([y,x])=>add(r+y,c+x,'quiet'));O.forEach(([y,x])=>[2,3].forEach(k=>add(r+k*y,c+k*x,'cap',{ranged:true})));break;
+  case'Ω':slide(O);break;case'ñ':slide(A);break;case'ð':slide(X);break;case'þ':slide(O);break;case'Φ':slide(X);break;
+  case'Ξ':steps(L);if(!p.cd)(s.tramp||[]).forEach(j=>{if(b[j]&&b[j].s!=p.s&&!out.some(m=>m.to==j))add(j>>3,j%8,'cap',{cool:3})});break;
   case'H':if(!p.cd)for(const x of[-1,1])for(let k=1;k<3;k++){add(r,c+x*k,undefined,{cool:2});if(at(b,r,c+x*k))break}
   case'p':if(p.lvl){p.lvl>1?slide(A):steps(A);break}
   case'a':case'E':case'I':if(p.lvl)L.forEach(([y,x])=>add(r+y,c+x,'quiet'));if(p.lvl>1)slide(X);
-  case'P':{const d=p.s=='w'?-1:1;
+  case'Λ':case'P':{const d=p.s=='w'?-1:1;
    if(inb(r+d,c)&&!at(b,r+d,c)){add(r+d,c,'quiet');if(r==(p.s=='w'?6:1)&&!at(b,r+2*d,c))add(r+2*d,c,'quiet',{double:(r+d)*8+c})}
    for(const x of[-1,1]){add(r+d,c+x,'cap');
     if(inb(r+d,c+x)&&s.ep===(r+d)*8+c+x&&isP(at(b,r,c+x)?.t)&&at(b,r,c+x).s!=p.s&&!guarded(b,r*8+c+x))out.push({f:i,to:(r+d)*8+c+x,cap:true,ep:r*8+c+x})}}
@@ -193,6 +204,17 @@ function apply(s,m,promo){
  const cuenta=t=>t.reduce((o,q)=>(q?.tie&&(o[q.tie]=(o[q.tie]||0)+1),o),{}),antes=cuenta(s.b),ahora=cuenta(b);
  b.forEach((q,n)=>{if(q?.tie&&antes[q.tie]==2&&ahora[q.tie]==1&&q.t!='K')b[n]=null});
  z.mines=mines;
+ /* ópera: trampillas, coro, musa y diva */
+ const me=p.s,muertes=m.cap||m.kill?[...(m.kill||[m.ep??m.to]),...(m.hits||[])]:[];
+ z.tramp=[...(s.tramp||[]).filter(i=>!muertes.includes(i)),...new Set(muertes)].slice(-3);
+ const n=(t,c)=>t.filter(q=>q?.s==c).length;
+ z.caidas={...(s.caidas||{w:0,b:0})};for(const c of['w','b'])z.caidas[c]+=Math.max(0,n(s.b,c)-n(b,c));
+ if(p.t=='Λ'&&b[m.to]?.t=='Λ'&&(me=='w'?(m.to>>3)<=3:(m.to>>3)>=4))b[m.to]={...b[m.to],t:'Q'};
+ if(p.t=='Φ'&&m.cap&&z.caidas[me]){const f=me=='w'?48:8,h=[m.to%8,0,1,2,3,4,5,6,7].map(c=>f+c).find(i=>!b[i]);if(h!=null){b[h]={t:'Λ',s:me,m:true};z.caidas[me]--}}
+ b.forEach((q,i)=>{if(q?.reco&&q.s==me)b[i]=q.reco==1?{...q,t:'ñ',reco:0}:{...q,reco:q.reco-1}});
+ for(const c of['w','b']){const m2=t=>t.filter(q=>q?.s==c&&(q.t=='ð'||q.t=='þ'));
+  if(m2(s.b).length==2&&m2(b).length==1){const i=b.findIndex(q=>q?.s==c&&(q.t=='ð'||q.t=='þ'));b[i]={...b[i],reco:2}}}
+ z.obliga=m.susurra!=null?{s:other(me),i:m.susurra}:null;
  s.b.forEach((q,i)=>{if(!q?.id||q.reb||(promo&&i==m.f)||b.some(o=>o?.id==q.id))return;const h=(q.s=='w'?48:8)+i%8,donde=i==m.f?m.to%8:i%8,t=h-i%8+(i==m.to&&m.swap?m.f%8:donde);if(!b[t]){b[t]={t:'Δ',s:q.s,m:true,id:q.id,reb:true};z.renace=[i,t]}});
  const sencilla=m.f!=m.to&&!m.swap&&!m.ranged&&!m.castle&&!m.drop&&m.ally==null&&!m.hits&&m.ep==null&&!m.launch&&!m.hook;
  z.undo=sencilla?{f:m.f,t:m.to,p:s.b[m.f],v:s.b[m.to]}:null;z.ban=m.rew?{s:m.rew.p.s,f:m.rew.f,t:m.rew.t}:null;return z}
@@ -215,24 +237,26 @@ function aplicarBase(s,m,promo){
 const near=i=>A.map(([y,x])=>[(i>>3)+y,i%8+x]).filter(([r,c])=>inb(r,c)).map(([r,c])=>r*8+c);
 /* cuentas atrás y habilidades de las ciberpiezas */
 function effects(s,b,m,p){
- const me=p.s,rc={...s.rc};let traps=s.traps,pots=s.pots,cordons=s.cordons.map(o=>o.s!=me?{...o,t:o.t-1}:o).filter(o=>o.t>0);
+ const me=p.s,rc={...s.rc},con=(i,x)=>{if(b[i])b[i]={...b[i],...x}};let traps=s.traps,pots=s.pots,cordons=s.cordons.map(o=>o.s!=me?{...o,t:o.t-1}:o).filter(o=>o.t>0);
  b.forEach((q,i)=>{if(q&&q.s==me&&q.back)b[i]=q.back==1?{...q,t:q.orig,orig:undefined,back:0}:{...q,back:q.back-1}});
  if(rc[me])rc[me]--;
  b.forEach((q,i)=>{if(!q||q.s!=me)return;const n={...q};for(const k of['mark','inf','cd','rev','held'])if(n[k])n[k]--;b[i]=q.mark==1?null:n});
   pots=pots.map(o=>o.s==me?{...o,t:o.t-1}:o).filter(o=>{if(o.t>0)return true;
   const q=b[o.i],pot={t:'O',s:o.s,m:true};if(!q||(q.s!=o.s&&q.t!='K'))b[o.i]=pot;else if(!b[o.from])b[o.from]=pot;return false});
  if(m.coach!=null&&b[m.coach])b[m.coach]={...b[m.coach],cd:3};
- if(m.kill||m.petr||m.rew){b[m.f]={...b[m.f],...(m.once?{used:true}:{cd:m.wait})};return{traps,rc,pots,cordons}}
+ if(m.susurra!=null){con(m.f,{cd:3});return{traps,rc,pots,cordons}}
+ if(m.split!=null){b[m.f]={...b[m.f],t:'ð'};b[m.split]={t:'þ',s:me,m:true};return{traps,rc,pots,cordons}}
+ if(m.kill||m.petr||m.rew){con(m.f,m.once?{used:true}:{cd:m.wait});return{traps,rc,pots,cordons}}
  if(m.link)return{traps,rc,pots,cordons};
- if(m.ally!=null){b[m.ally]={...b[m.ally],cd:4};return{traps,rc,pots,cordons}}
- if(m.ammo){m.fire.forEach(n=>b[n]=null);const q=b[m.f],a=(q.ammo??12)-2;b[m.f]=a>0?{...q,ammo:a}:{...q,t:'Q'};return{traps,rc,pots,cordons}}
- if(m.knight){b[m.f]={...b[m.f],cd:4};return{traps,rc,pots,cordons}}
- if(m.cordon){b[m.f]={...b[m.f],cd:4};return{traps,rc,pots,cordons:[...cordons.filter(o=>o.s!=me),{...m.cordon,s:me,t:2}]}}
- if(m.forge){const[i,j]=m.forge,x=b[i],y=b[j];b[i]={...x,t:y.t,orig:x.t,back:3};b[j]={...y,t:x.t,orig:y.t,back:3};b[m.f]={...b[m.f],cd:4};return{traps,rc,pots,cordons}}
+ if(m.ally!=null){con(m.ally,{cd:4});return{traps,rc,pots,cordons}}
+ if(m.ammo){m.fire.forEach(n=>b[n]=null);const q=b[m.f],a=(q?.ammo??12)-2;con(m.f,a>0?{ammo:a}:{t:'Q'});return{traps,rc,pots,cordons}}
+ if(m.knight){con(m.f,{cd:4});return{traps,rc,pots,cordons}}
+ if(m.cordon){con(m.f,{cd:4});return{traps,rc,pots,cordons:[...cordons.filter(o=>o.s!=me),{...m.cordon,s:me,t:2}]}}
+ if(m.forge){const[i,j]=m.forge,x=b[i],y=b[j];if(x&&y){b[i]={...x,t:y.t,orig:x.t,back:3};b[j]={...y,t:x.t,orig:y.t,back:3}}con(m.f,{cd:4});return{traps,rc,pots,cordons}}
  if(m.launch)return{cordons,traps,rc,pots:[...pots,{s:me,i:m.to,from:m.f,t:2}]};
   b.forEach((q,i)=>{if(q&&q.s==me&&q.t=='k')b[i]={...q,ch:Math.min(4,(q.ch||0)+1)}});
- if(m.hook){const[j,d]=m.hook,q=b[j];b[j]=null;b[d]={...q,held:1,m:true};b[m.f]={...b[m.f],cd:3};return{traps,rc,pots,cordons}}
- if(m.fire){m.fire.forEach(j=>{if(b[j]&&b[j].s!=me&&b[j].t!='K')b[j]=null});b[m.f]={...b[m.f],ch:0};return{traps,rc,pots,cordons}}
+ if(m.hook){const[j,d]=m.hook,q=b[j];b[j]=null;if(q)b[d]={...q,held:1,m:true};con(m.f,{cd:3});return{traps,rc,pots,cordons}}
+ if(m.fire){m.fire.forEach(j=>{if(b[j]&&b[j].s!=me&&b[j].t!='K')b[j]=null});con(m.f,{ch:0});return{traps,rc,pots,cordons}}
  const at1=m.ranged?m.f:m.to;
  if(!b[at1])return{traps,rc,pots,cordons};
  const u={...b[at1]},victim=m.cap?s.b[m.ep??m.to]:null;b[at1]=u;
@@ -262,15 +286,25 @@ function legal(s,i){
  const p=s.b[i],list=pseudo(s,i).filter(m=>!inCheck(apply(s,m),p.s));
  if(p.t=='K'&&!p.m&&!inCheck(s,p.s))for(const[rc,step]of[[7,1],[0,-1]]){
   const base=i-i%8,rk=s.b[base+rc];
-  if(!rk||!'RTZnrhtwzΣ'.includes(rk.t)||rk.s!=p.s||rk.m)continue;
+  if(!rk||!'RTZnrhtwzΣΩ'.includes(rk.t)||rk.s!=p.s||rk.m)continue;
   let free=true;for(let j=i+step;j!=base+rc;j+=step)if(s.b[j])free=false;
   if(free&&[1,2].every(k=>!inCheck(apply(s,{f:i,to:i+step*k}),p.s)))list.push({f:i,to:i+2*step,castle:[base+rc,i+step]});
  }
+ return operaticas(s,i,list);
+}
+function operaticas(s,i,list){
+ const p=s.b[i],obligado=s.obliga&&s.obliga.s==p.s;
+ if(obligado)return i==s.obliga.i?list.filter(m=>m.cap&&s.b[m.ep??m.to]&&s.b[m.ep??m.to].t!='K'):[];
+ if(p.held)return list;
+ const vale=m=>!inCheck(apply(s,m),p.s);
+ if(p.t=='ñ')near(i).filter(j=>!s.b[j]).forEach(j=>{const m={f:i,to:i,at:j,split:j,act:'Dividirse'};if(vale(m))list.push(m)});
+ if(p.t=='Ω'&&!p.cd)s.b.forEach((q,e)=>{if(!q||q.s==p.s||q.t=='K')return;const m={f:i,to:i,at:e,susurra:e,act:'Susurrar'};
+  if(!vale(m))return;const z=apply(s,m);if(legal(z,e).length)list.push(m)});
  return list;
 }
 /* acciones de botón: olla, cordón y falsificación. Las usan la interfaz, la máquina y el final de partida */
 function especiales(s,i){
- const p=s.b[i],out=[];if(!p||p.held)return out;
+ const p=s.b[i],out=[];if(!p||p.held||s.obliga?.s==p.s)return out;
  if(p.t=='O')for(let j=0;j<64;j++)if(j!=i)out.push({f:i,to:j,launch:true});
  if(p.t=='n'&&!p.cd)for(const v of[0,1])for(let j=0;j<64;j++){const k=v?j%8:j>>3;if(k<7)out.push({f:i,to:i,at:j,cordon:{v,k}})}
  if(p.t=='g'&&!p.cd){const e=eligible(s);e.forEach(a=>e.forEach(z=>{if(s.b[a].t!=s.b[z].t)out.push({f:i,to:i,at:z,forge:[a,z]})}))}
@@ -293,6 +327,8 @@ function describe(a,m,z){
  else if(m.forge)say(who+' intercambia las identidades en '+m.forge.map(sq).join(' y ')+'.');
  else if(m.launch)say(who+' lanza la olla'+(vs&&me=='w'?' hacia '+sq(m.to):'')+'. Caerá en 2 turnos.');
  else if(m.rew)say(who+' canta falta: se repone la última jugada y no se puede repetir.');
+ else if(m.susurra!=null)say(who+' susurra a '+nm(a.b[m.susurra])+': debe capturar.');
+ else if(m.split!=null)say(who+' se divide en dos mitades.');
  else if(m.petr)say(who+' petrifica '+m.petr.length+' piezas.');
  else if(m.kill)say(who+': '+m.act.toLowerCase()+'.');
  else if(m.link)say(who+' vincula dos piezas: si cae una, cae la otra.');
@@ -514,9 +550,11 @@ function play(m,promo){
 }
 const eligible=(s=S)=>[...Array(64).keys()].filter(j=>{const q=s.b[j];return q&&q.s!=s.turn&&q.t!='K'&&!isP(q.t)&&!q.back});
 function info(t){$('info').innerHTML=t?`<b>${P[t][0]} ${P[t][1]}</b><br>${P[t][2]}`:'Toca una pieza para ver cómo se mueve.'}
+/* con una habilidad elegida, se marcan y se pueden tocar todas las piezas que alcanza */
+const alcanza=i=>moves.every(m=>m.act)?moves.find(m=>(m.kill||m.petr||m.fire)?.includes(i)):undefined;
 function click(i){
  if(S.over||pending||bot())return;
- const m=moves.find(m=>(m.at??m.to)==i&&!m.cool)||moves.find(m=>(m.at??m.to)==i);
+ const m=moves.find(m=>(m.at??m.to)==i&&!m.cool)||moves.find(m=>(m.at??m.to)==i)||alcanza(i);
  if(m&&m.first!=null){moves=especiales(S,m.f).filter(x=>x.forge[0]==m.first);return draw()}
  if(m){const p=S.b[m.f];
   if(!m.ranged&&m.to!=m.f&&promotes(p)&&(m.to<8||m.to>55)){pending=m;return draw()}
@@ -527,11 +565,12 @@ function click(i){
 function draw(){
  const el=$('board');el.innerHTML='';const chk=inCheck(S,S.turn);
  S.b.forEach((p,i)=>{
-  const q=document.createElement('button'),m=moves.find(m=>(m.at??m.to)==i);
-  q.className='sq'+(((i>>3)+i%8)%2?' d':'')+(sel==i?' sel':'')+(S.last[0]==i?' from':S.last[1]==i?' last':'')+(m?m.swap?' swap':m.cap?' cap':' move':'')+(chk&&p?.t=='K'&&p.s==S.turn?' check':'');
+  const q=document.createElement('button'),m=moves.find(m=>(m.at??m.to)==i)||alcanza(i);
+  q.className='sq'+(((i>>3)+i%8)%2?' d':'')+(sel==i?' sel':'')+(S.last[0]==i?' from':S.last[1]==i?' last':'')+(m?m.swap?' swap':m.cap||m.petr?' cap':' move':'')+(chk&&p?.t=='K'&&p.s==S.turn?' check':'');
   q.setAttribute('aria-label','abcdefgh'[i%8]+(8-(i>>3))+(p?' '+P[p.t][1]+(p.s=='w'?' blanco':' negro'):''));
   if(p)q.innerHTML=`<span class="p ${p.s}">${CL[p.t+p.s]||P[p.t][0]}${p.t.match(/[KQRBNP]/)?'\uFE0E':''}</span>`;
   for(const[c,l]of[['st',[p?.mark&&'💣'+p.mark,p?.inf&&'🐛'+p.inf,p?.cd&&'💤'+p.cd,p?.back&&'🎭'+p.back,p?.held&&'⚓']],['lv',[p?.lvl&&'▲'+p.lvl,p?.ch&&'🔥'+p.ch,p?.rev&&'👁'+p.rev]]]){const t=l.filter(Boolean).join(' ');if(t)q.insertAdjacentHTML('beforeend',`<span class="tag ${c}">${t}</span>`)}
+  if(S.tramp?.includes(i)&&S.b.some(p=>p?.t=='Ξ'))q.insertAdjacentHTML('beforeend','<span class="tag">🕳</span>');
   if($('rival').value!='0'&&S.traps.some(t=>t.i==i&&(duelo()||t.s=='w')))q.insertAdjacentHTML('beforeend','<span class="tag">🔒</span>');
   const pot=$('rival').value!='0'&&S.pots.find(o=>o.i==i&&(duelo()||o.s=='w'));
   if(pot)q.insertAdjacentHTML('beforeend','<span class="tag">🍲'+pot.t+'</span>');
@@ -607,7 +646,7 @@ const duelo=()=>$('rival').value=='4';
 const elegido=n=>+document.querySelector(`[name=${n}]:checked`).value;
 const nivelIA=c=>elegido('ia-'+c);let pausa=false;
 function bot(){return $('rival').value!='0'&&(duelo()||S.turn=='b')&&!S.over}
-const V={Δ:1.5,Θ:4,Π:3.5,Σ:6,Ψ:10,A:1.6,z:6,s:4,i:4,x:10,d:1.5,c:3.5,b:3.5,w:6,y:10,j:1.6,t:6,e:4,u:4,m:10,P:1,N:3,B:3,R:5,Q:9,F:4,C:4,G:3,D:7,J:3,M:3,K:0,U:9,T:6,X:4,I:1.5,W:4,E:1.8,V:4,S:3.5,Z:5.5,O:9,H:1.6,Y:4,L:4,n:5.5,g:9,a:1.6,q:4,f:4,r:6,v:9,p:1.8,o:4,l:4,h:5.5,k:9};
+const V={Λ:1.8,Ξ:4,Φ:3.5,Ω:6,ñ:10,ð:3.5,þ:5,Δ:1.5,Θ:4,Π:3.5,Σ:6,Ψ:10,A:1.6,z:6,s:4,i:4,x:10,d:1.5,c:3.5,b:3.5,w:6,y:10,j:1.6,t:6,e:4,u:4,m:10,P:1,N:3,B:3,R:5,Q:9,F:4,C:4,G:3,D:7,J:3,M:3,K:0,U:9,T:6,X:4,I:1.5,W:4,E:1.8,V:4,S:3.5,Z:5.5,O:9,H:1.6,Y:4,L:4,n:5.5,g:9,a:1.6,q:4,f:4,r:6,v:9,p:1.8,o:4,l:4,h:5.5,k:9};
 function score(s){let t=0;s.b.forEach((p,i)=>{if(!p)return;const r=i>>3,c=i%8;let v=V[p.t];
  if(p.mark)v*=.3;if(isP(p.t))v+=.06*(p.s=='w'?6-r:r-1);else if(p.t!='K')v+=.03*(7-Math.abs(3.5-r)-Math.abs(3.5-c));
  t+=p.s==s.turn?v:-v});
@@ -664,7 +703,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classL
 new MutationObserver(()=>{const q=$('board').children,pon=(n,t)=>q[n]?.insertAdjacentHTML('beforeend',`<span class="tag st">${t}</span>`);
  (S.mines||[]).forEach(x=>pon(x.i,'💣'));S.b.forEach((p,n)=>{if(p?.tie)pon(n,'🔗');if(p?.mark&&p.held)pon(n,'🗿');if(p?.t=='y')pon(n,(p.ammo??12)+' balas')});
  const sp=sel!=null&&S.b[sel],pr=$('promo');pr.querySelector('.accion')?.remove();
- if(sp&&sp.s==S.turn&&!bot()&&!S.over&&'cbyAzsixΠΣΨ'.includes(sp.t)){const todas=legal(S,sel),acc=todas.filter(m=>m.act);if(!acc.length)return;
+ if(sp&&sp.s==S.turn&&!bot()&&!S.over&&'cbyAzsixΠΣΨΩñ'.includes(sp.t)){const todas=legal(S,sel),acc=todas.filter(m=>m.act);if(!acc.length)return;
   const bt=document.createElement('button');bt.type='button';bt.className='t accion';const activo=moves.length&&moves.every(m=>m.act);
   bt.textContent=activo?'Cancelar':acc[0].act;bt.onclick=()=>{moves=activo?todas:acc;draw()};pr.append(bt)}
 }).observe($('board'),{childList:true});

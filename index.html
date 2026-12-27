@@ -1,34 +1,136 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Ajedrez Arcano</title>
-<meta name="claude:search" content="Variante de ajedrez con piezas especiales como Fantasma, Catapulta, Guardián, Dragón, Rana y Mago. Se juega contra la máquina o entre dos personas en la misma pantalla, en un tablero morado con piezas clásicas en silueta. Muestra los movimientos legales y explica cada pieza.">
+<meta name="description" content="Ajedrez con ejércitos y piezas con poderes. Juega contra la máquina o entre dos personas.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css"><link rel="icon" href="icono.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2e2145"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body>
-<div id="toasts" aria-hidden="true"></div>
-<main>
-<header><h1><img src="logo-blanco.svg" alt="" width="48" height="48" style="vertical-align:middle;margin-right:10px;padding:5px;border-radius:12px;background:#2e2145">Ajedrez Arcano</h1><p id="status" role="status"></p><div class="ctl"><div class="duelo"><div class="campo"><span id="mode-rot">Ejército blanco</span><select id="mode" hidden><option value="cyber" selected>Ciberamenazas</option><option value="kitchen">Cocina</option><option value="mafia">Mafia</option><option value="bugs">Insectos</option><option value="pirates">Piratas</option><option value="all">Fantasía</option><option value="sports">Deportes</option><option value="cold">Guerra fría</option><option value="billar">Billar</option><option value="egipto">Egipto</option><option value="propio">Mi ejército</option></select></div><div class="centro"><button type="button" id="swap" title="Intercambiar ejércitos" aria-label="Intercambiar ejércitos">VS<small>⇄</small></button><button type="button" id="azar" hidden title="Ejércitos al azar (empieza partida nueva)" aria-label="Ejércitos al azar, empieza partida nueva">🎲</button><p id="choque" aria-live="polite"></p><button type="button" id="crear" hidden></button></div><div class="campo"><span id="foe-rot">Ejército negro</span><select id="foe" hidden><option value="cyber">Ciberamenazas</option><option value="kitchen">Cocina</option><option value="mafia">Mafia</option><option value="bugs">Insectos</option><option value="pirates" selected>Piratas</option><option value="all">Fantasía</option><option value="sports">Deportes</option><option value="cold">Guerra fría</option><option value="billar">Billar</option><option value="egipto">Egipto</option><option value="propio">Mi ejército</option></select></div></div><fieldset class="rivales"><legend>Rival</legend><label><input type="radio" name="rival-op" value="0"><span class="chip-rival">2 jugadores</span></label><label><input type="radio" name="rival-op" value="1"><span class="chip-rival">Fácil</span></label><label><input type="radio" name="rival-op" value="2"><span class="chip-rival">Media</span></label><label><input type="radio" name="rival-op" value="3"><span class="chip-rival">Difícil</span></label><label><input type="radio" name="rival-op" value="4"><span class="chip-rival">IA vs IA</span></label></fieldset><div id="ia" hidden><fieldset class="seg"><legend>Ritmo</legend><label><input type="radio" name="ritmo" value="1500"><span>Lento</span></label><label><input type="radio" name="ritmo" value="700" checked><span>Normal</span></label><label><input type="radio" name="ritmo" value="150"><span>Rápido</span></label></fieldset><button type="button" class="ficha" id="pausa">⏸ Pausar</button><span class="ajuste"><button type="button" class="ficha" id="personalizar" aria-expanded="false" aria-controls="bandos" aria-label="Niveles de cada bando" title="Niveles de cada bando">⚙</button><div id="bandos" hidden><fieldset class="seg"><legend>Blancas</legend><label><input type="radio" name="ia-w" value="1"><span>Fácil</span></label><label><input type="radio" name="ia-w" value="2" checked><span>Media</span></label><label><input type="radio" name="ia-w" value="3"><span>Difícil</span></label></fieldset><fieldset class="seg"><legend>Negras</legend><label><input type="radio" name="ia-b" value="1"><span>Fácil</span></label><label><input type="radio" name="ia-b" value="2" checked><span>Media</span></label><label><input type="radio" name="ia-b" value="3"><span>Difícil</span></label></fieldset></div></span></div><select id="rival" hidden><option value="0">Otra persona</option><option value="1">Máquina fácil</option><option value="2" selected>Máquina media</option><option value="3">Máquina difícil</option><option value="4">IA contra IA</option></select></div></header>
-<div class="col"><div class="marco"><div class="filas" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div id="board" aria-label="Tablero"></div><div class="cols" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div><div class="legend"><span title="Casilla a la que puede ir la pieza elegida"><i class="m mover"></i>Mover</span><span title="Pieza que puede capturar"><i class="m capturar"></i>Capturar</span><span title="Pieza con la que puede cambiar de lugar"><i class="m intercambiar"></i>Intercambiar</span><span title="Casillas que ataca la pieza rival señalada"><i class="m amenaza"></i>Amenaza rival</span></div></div>
-<aside>
-<div id="promo"></div>
-<section class="zone" id="motor"><div class="motor-cab"><b>Predicción del motor</b><button type="button" class="enlace" id="motor-ver">Ocultar</button></div><div id="motor-cuerpo"><div class="barra"><i id="barra-w"></i></div><b id="motor-valor"></b><p id="motor-jugada" aria-live="polite"></p><small>Calcula como ajedrez normal: ignora los poderes.</small></div></section>
-<div id="info"></div>
-<section class="zone"><b>Puedes usar ahora</b><div id="ready"></div></section>
-
-
-
-
-
-<div class="row"><button class="t main" id="new">✦ Partida nueva</button><button class="t" id="undo">↶ Deshacer jugada</button><button class="t" id="mute"></button><button type="button" class="t" id="enfoque" aria-pressed="false">⛶ Sin distracciones</button><button type="button" class="t" id="probar">🧪 Probar piezas</button><a class="t" href="torneo.html" style="text-decoration:none;text-align:center;box-sizing:border-box">🏆 Torneo</a></div><details class="zone" open><summary>Habilidades activadas</summary><ul id="log" aria-live="polite"></ul></details></aside>
+<link rel="icon" href="icono.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2e2145"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#07040d;color:#f7f1e3;font:16px/1.5 system-ui,sans-serif}
+.escena{position:relative;flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:radial-gradient(circle at 50% 55%,var(--f),#07040d 70%)}
+.escena img{position:absolute;pointer-events:none}
+.circulo{left:50%;top:50%;width:min(95vw,78svh);translate:-50% -50%;animation:gira 90s linear infinite}
+.fondo{left:0;bottom:34%;width:100%;height:66%}
+.suelo{left:0;bottom:0;width:100%;height:36%}
+.columna{bottom:0;height:92%;max-width:24vw;object-fit:contain;object-position:bottom}.izq{left:0}.der{right:0}
+.piezas{position:absolute;left:50%;bottom:22%;translate:-50% 0;width:min(94vw,100svh,1000px);display:flex;align-items:flex-end;justify-content:center}
+.piezas img{position:static;animation:flota 5s ease-in-out infinite;filter:drop-shadow(0 0 22px var(--c))}
+.lado{width:30%}.centro{width:42%}.piezas .lado:last-child{animation-delay:-3s}.piezas .centro{animation-delay:-1.5s}
+.carrusel{position:relative;height:100vh;height:100svh;min-height:520px}
+.pista{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.pista::-webkit-scrollbar{display:none}
+header{position:absolute;top:calc(16px + env(safe-area-inset-top));left:0;right:0;text-align:center;padding:0 16px;z-index:2;text-shadow:0 2px 8px #000;pointer-events:none}
+h1,h2{font-family:'Grenze Gotisch',serif;font-weight:600;margin:0;line-height:1}
+h1{display:flex;align-items:center;justify-content:center;gap:.3em;font-size:clamp(2.3rem,7.5vmin,4rem)}h1 img{width:1.15em;height:1.15em;box-sizing:border-box;padding:.12em;border-radius:.25em;background:#2e2145;border:1px solid #f7f1e355;text-shadow:none}header p{margin:8px auto 0;max-width:32rem}
+h2{position:absolute;top:calc(128px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:clamp(2.8rem,11vmin,7rem);color:var(--c);text-shadow:0 3px 10px #000}
+a{color:inherit;text-decoration:none}
+.jugar{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:calc(68px + env(safe-area-inset-bottom));white-space:nowrap;background:var(--c);color:#100a08;font-weight:700;padding:12px 40px;border-radius:99px}
+.puntos{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.punto{width:36px;height:36px;border:0;background:none;padding:0;cursor:pointer}
+.punto::before{content:"";display:block;width:12px;height:12px;margin:auto;border-radius:99px;border:2px solid var(--c);transition:width .2s}
+.punto[aria-current=true]::before{width:28px;background:var(--c)}
+.flecha{position:absolute;top:50%;translate:0 -50%;z-index:2;width:46px;height:46px;border-radius:50%;border:1px solid #f7f1e3;background:#0c0814cc;color:#fff;font-size:1.6rem;cursor:pointer}
+#ant{left:12px}#sig{right:12px}
+.torneo{background:#0c0814e6;border:1px solid #f7f1e3;border-radius:99px;padding:2px 10px;position:absolute;right:14px;bottom:calc(24px + env(safe-area-inset-bottom));font-size:.9rem;text-shadow:0 2px 6px #000}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){.flecha{top:42%;width:36px;height:36px}#ant{left:4px}#sig{right:4px}.torneo{top:calc(100% - 34px);bottom:auto;right:8px;font-size:.75rem}h2{top:calc(124px + env(safe-area-inset-top))}}
+@media(prefers-reduced-motion:reduce){.pista{scroll-behavior:auto}}
+@media(max-aspect-ratio:1/1){.columna{opacity:.4;height:75%}.piezas{bottom:28%}}
+@keyframes gira{to{rotate:360deg}}
+@keyframes flota{50%{translate:0 -12px}}
+@media(prefers-reduced-motion:reduce){img{animation:none!important}}
+.mas{max-width:1150px;margin:auto;padding:56px 16px calc(64px + env(safe-area-inset-bottom))}
+.mas h2{position:static;text-align:left;color:#f7f1e3;font-size:clamp(2.2rem,7vw,3.2rem)}
+.mas>p{margin:8px 0 28px;color:#c9bfd8}
+.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:44px 24px}
+.carta{display:block}
+.carta img{display:block;width:100%;height:auto;box-sizing:border-box;border:4px solid #2a2138;border-radius:16px;transition:translate .15s,border-color .15s}
+.carta:hover img,.carta:focus-visible img{translate:0 -6px;border-color:var(--c)}
+.carta h3{font:600 1.7rem/1.1 'Grenze Gotisch',serif;color:var(--c);margin:18px 4px 4px}
+.carta p{margin:0 4px}
+.carta span{display:inline-block;margin:14px 4px 0;padding:8px 22px;border-radius:99px;background:var(--c);color:#100a08;font-weight:700;font-size:.95rem}
+.carta:hover span,.carta:focus-visible span{filter:brightness(1.15)}
+.poderes{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:calc(122px + env(safe-area-inset-bottom));white-space:nowrap;background:#140d1ee6;border:1px solid var(--c);border-radius:99px;padding:3px 16px;font-size:.9rem}
+</style></head><body>
+<main class="carrusel" aria-roledescription="carrusel" aria-label="Ejércitos">
+<header><h1><img src="logo-blanco.svg" alt="" width="64" height="64">Ajedrez Arcano</h1><p>El ajedrez de siempre, con ejércitos que rompen las reglas.</p></header>
+<div class="pista">
+<section class="escena" style="--c:#f0b030;--f:#4a2a08" aria-roledescription="diapositiva" aria-label="Egipto, 1 de 4">
+<img class="fondo" src="img/egipto/fondo.svg" alt="" draggable="false"><img class="circulo" src="img/egipto/circulo.svg" alt="" draggable="false"><img class="suelo" src="img/egipto/suelo.svg" alt="" draggable="false"><img class="columna izq" src="img/egipto/decor-izq.svg" alt="" draggable="false"><img class="columna der" src="img/egipto/decor-der.svg" alt="" draggable="false">
+<div class="piezas" role="img" aria-label="Sobek, Sekhmet y Horus"><img class="lado" src="img/egipto/pieza-izq.svg" alt="" draggable="false"><img class="centro" src="img/egipto/pieza-centro.svg" alt="" draggable="false"><img class="lado" src="img/egipto/pieza-der.svg" alt="" draggable="false"></div>
+<h2>Egipto</h2><a class="jugar" href="Ajedrez_Arcano.html?ejercito=egipto">Jugar con Egipto</a><a class="poderes" href="poderes.html">Ver sus poderes</a>
+</section>
+<section class="escena" style="--c:#2fe0c8;--f:#0b2b3c" aria-roledescription="diapositiva" aria-label="Ciberamenazas, 2 de 4">
+<img class="fondo" src="img/cyber/fondo.svg" alt="" draggable="false"><img class="circulo" src="img/cyber/circulo.svg" alt="" draggable="false"><img class="suelo" src="img/cyber/suelo.svg" alt="" draggable="false"><img class="columna izq" src="img/cyber/decor-izq.svg" alt="" draggable="false"><img class="columna der" src="img/cyber/decor-der.svg" alt="" draggable="false">
+<div class="piezas" role="img" aria-label="Gusano, Bomba lógica y Ransomware"><img class="lado" src="img/cyber/pieza-izq.svg" alt="" draggable="false"><img class="centro" src="img/cyber/pieza-centro.svg" alt="" draggable="false"><img class="lado" src="img/cyber/pieza-der.svg" alt="" draggable="false"></div>
+<h2>Ciberamenazas</h2><a class="jugar" href="Ajedrez_Arcano.html?ejercito=cyber">Jugar con Ciberamenazas</a><a class="poderes" href="poderes.html?ejercito=cyber">Ver sus poderes</a>
+</section>
+<section class="escena" style="--c:#ff6a45;--f:#471024" aria-roledescription="diapositiva" aria-label="La cocina, 3 de 4">
+<img class="fondo" src="img/cocina/fondo.svg" alt="" draggable="false"><img class="circulo" src="img/cocina/circulo.svg" alt="" draggable="false"><img class="suelo" src="img/cocina/suelo.svg" alt="" draggable="false"><img class="columna izq" src="img/cocina/decor-izq.svg" alt="" draggable="false"><img class="columna der" src="img/cocina/decor-der.svg" alt="" draggable="false">
+<div class="piezas" role="img" aria-label="Sartén, Olla a presión y Batidora"><img class="lado" src="img/cocina/pieza-izq.svg" alt="" draggable="false"><img class="centro" src="img/cocina/pieza-centro.svg" alt="" draggable="false"><img class="lado" src="img/cocina/pieza-der.svg" alt="" draggable="false"></div>
+<h2>La cocina</h2><a class="jugar" href="Ajedrez_Arcano.html?ejercito=kitchen">Jugar con La cocina</a><a class="poderes" href="poderes.html?ejercito=kitchen">Ver sus poderes</a>
+</section>
+<section class="escena" style="--c:#55a8ff;--f:#0d2946" aria-roledescription="diapositiva" aria-label="Piratas, 4 de 4">
+<img class="fondo" src="img/piratas/fondo.svg" alt="" draggable="false"><img class="circulo" src="img/piratas/circulo.svg" alt="" draggable="false"><img class="suelo" src="img/piratas/suelo.svg" alt="" draggable="false"><img class="columna izq" src="img/piratas/decor-izq.svg" alt="" draggable="false"><img class="columna der" src="img/piratas/decor-der.svg" alt="" draggable="false">
+<div class="piezas" role="img" aria-label="Galeón, Cañones y Grumete"><img class="lado" src="img/piratas/pieza-izq.svg" alt="" draggable="false"><img class="centro" src="img/piratas/pieza-centro.svg" alt="" draggable="false"><img class="lado" src="img/piratas/pieza-der.svg" alt="" draggable="false"></div>
+<h2>Piratas</h2><a class="jugar" href="Ajedrez_Arcano.html?ejercito=pirates">Jugar con Piratas</a><a class="poderes" href="poderes.html?ejercito=pirates">Ver sus poderes</a>
+</section>
+</div>
+<button type="button" class="flecha" id="ant" aria-label="Anterior">‹</button><button type="button" class="flecha" id="sig" aria-label="Siguiente">›</button>
+<div class="puntos"><button type="button" class="punto" style="--c:#f0b030" aria-label="Ver Egipto"></button><button type="button" class="punto" style="--c:#2fe0c8" aria-label="Ver Ciberamenazas"></button><button type="button" class="punto" style="--c:#ff6a45" aria-label="Ver La cocina"></button><button type="button" class="punto" style="--c:#55a8ff" aria-label="Ver Piratas"></button></div><a class="torneo" href="torneo.html">🏆 Torneo</a>
 </main>
-<script src="dibujos.js"></script>
-<script src="juego.js"></script>
-<script src="redibujos.js"></script>
-<script src="escudos.js"></script>
-<script src="ejercito.js"></script>
-<script src="menu.js"></script>
-<script src="intro.js"></script>
-<script src="prueba.js"></script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<section class="mas" aria-labelledby="mas-tit">
+<h2 id="mas-tit">Más ejércitos</h2><p>Todos se pueden jugar ya. Elige uno y empieza la partida.</p>
+<div class="cartas">
+<a class="carta" style="--c:#ff5d74" href="Ajedrez_Arcano.html?ejercito=mafia">
+<img src="img/mas/mafia.svg" width="640" height="360" alt="" loading="lazy">
+<h3>Mafia</h3><p>Nada personal</p><span>Jugar con Mafia</span></a>
+<a class="carta" style="--c:#a6d84a" href="Ajedrez_Arcano.html?ejercito=bugs">
+<img src="img/mas/bugs.svg" width="640" height="360" alt="" loading="lazy">
+<h3>Insectos</h3><p>El enjambre no retrocede</p><span>Jugar con Insectos</span></a>
+<a class="carta" style="--c:#b792ff" href="Ajedrez_Arcano.html?ejercito=all">
+<img src="img/mas/all.svg" width="640" height="360" alt="" loading="lazy">
+<h3>Fantasía</h3><p>Magia, alas y escamas</p><span>Jugar con Fantasía</span></a>
+<a class="carta" style="--c:#4fe09a" href="Ajedrez_Arcano.html?ejercito=sports">
+<img src="img/mas/sports.svg" width="640" height="360" alt="" loading="lazy">
+<h3>Deportes</h3><p>Se juega hasta el pitido final</p><span>Jugar con Deportes</span></a>
+<a class="carta" style="--c:#a9bbe0" href="Ajedrez_Arcano.html?ejercito=cold">
+<img src="img/mas/cold.svg" width="640" height="360" alt="" loading="lazy">
+<h3>Guerra fría</h3><p>Nadie es quien dice ser</p><span>Jugar con Guerra fría</span></a>
+<a class="carta" style="--c:#f0c468" href="Ajedrez_Arcano.html?ejercito=billar">
+<img src="img/mas/billar.svg" width="640" height="360" alt="" loading="lazy">
+<h3>Billar</h3><p>Cada golpe deja otro preparado</p><span>Jugar con Billar</span></a>
+<a class="carta" style="--c:#d9a6b8" href="Ajedrez_Arcano.html?ejercito=opera">
+<img src="img/mas/opera.svg" width="640" height="360" alt="" loading="lazy">
+<h3>Ópera gótica</h3><p>La función no termina</p><span>Jugar con Ópera gótica</span></a>
+</div></section>
+<script>
+(()=>{const pista=document.querySelector('.pista'),escenas=[...pista.children],puntos=[...document.querySelectorAll('.punto')];
+/* copias en los extremos para girar en círculo: [última, ...escenas, primera] */
+const total=escenas.length,copia=e=>{const c=e.cloneNode(true);c.inert=true;c.setAttribute('aria-hidden','true');return c};
+pista.prepend(copia(escenas[total-1]));pista.append(copia(escenas[0]));
+const saltar=n=>pista.scrollTo({left:(n+1)*pista.clientWidth,behavior:'instant'});
+let actual=0;
+const marcar=n=>{actual=n;puntos.forEach((p,i)=>p.setAttribute('aria-current',i==n));escenas.forEach((e,i)=>e.inert=i!=n)};
+const ir=n=>pista.scrollTo({left:(n+1)*pista.clientWidth});
+/* pasa solo cada 5 s; espera si vas a pulsar algo, si no se ve o si el sistema pide menos movimiento */
+const carrusel=pista.parentElement,calma=matchMedia('(prefers-reduced-motion: reduce)'),raton=matchMedia('(hover: hover)');
+let reloj;
+const arrancar=()=>{clearInterval(reloj);reloj=setInterval(()=>{
+ if(document.hidden||calma.matches||carrusel.getBoundingClientRect().bottom<innerHeight/2)return;
+ if(carrusel.querySelector(':focus-visible')||raton.matches&&carrusel.querySelector('a:hover,button:hover'))return;
+ ir(actual+1)},5000)};
+['pointerdown','touchmove','keydown'].forEach(t=>carrusel.addEventListener(t,arrancar,{passive:true}));
+pista.onscroll=()=>{arrancar();const x=pista.scrollLeft/pista.clientWidth,pos=Math.round(x),n=(pos-1+total)%total;if(n!=actual)marcar(n);
+ if((pos==0||pos==total+1)&&Math.abs(x-pos)*pista.clientWidth<2)saltar(n)};
+puntos.forEach((p,i)=>p.onclick=()=>ir(i));
+document.getElementById('ant').onclick=()=>ir(actual-1);
+document.getElementById('sig').onclick=()=>ir(actual+1);
+addEventListener('keydown',e=>{if(e.key=='ArrowLeft')ir(actual-1);if(e.key=='ArrowRight')ir(actual+1)});
+addEventListener('resize',()=>saltar(actual));
+saltar(0);marcar(0);arrancar()})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
 </body></html>

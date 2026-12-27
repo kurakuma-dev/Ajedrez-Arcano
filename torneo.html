@@ -16,7 +16,7 @@
 <section class="zone" id="motor"><div class="motor-cab"><b>Motor observador</b><button type="button" class="enlace" id="motor-ver">Ocultar</button></div><div id="motor-cuerpo"><div class="barra"><i id="barra-w"></i></div><b id="motor-valor"></b><p id="motor-jugada"></p><small>Calcula como ajedrez normal: ignora los poderes.</small></div></section>
 </aside>
 </main>
-<div hidden><select id="mode"><option value="cyber">Ciberamenazas</option><option value="kitchen">Cocina</option><option value="mafia">Mafia</option><option value="bugs">Insectos</option><option value="pirates">Piratas</option><option value="all">Fantasía</option><option value="sports">Deportes</option><option value="cold">Guerra fría</option><option value="billar">Billar</option><option value="egipto">Egipto</option><option value="propio">Mi ejército</option></select><select id="foe"><option value="cyber">Ciberamenazas</option><option value="kitchen">Cocina</option><option value="mafia">Mafia</option><option value="bugs">Insectos</option><option value="pirates">Piratas</option><option value="all">Fantasía</option><option value="sports">Deportes</option><option value="cold">Guerra fría</option><option value="billar">Billar</option><option value="egipto">Egipto</option><option value="propio">Mi ejército</option></select><select id="rival"><option value="4" selected>IA</option></select><button id="new"></button><button id="undo"></button><button id="pausa"></button><button id="personalizar"></button><button id="enfoque"></button><button id="crear"></button><div id="ready"></div><div id="info"></div><ul id="log"></ul><div id="promo"></div><div id="ia"><div id="bandos" hidden></div></div></div>
+<div hidden><select id="mode"><option value="cyber">Ciberamenazas</option><option value="kitchen">Cocina</option><option value="mafia">Mafia</option><option value="bugs">Insectos</option><option value="pirates">Piratas</option><option value="all">Fantasía</option><option value="sports">Deportes</option><option value="cold">Guerra fría</option><option value="billar">Billar</option><option value="egipto">Egipto</option><option value="opera">Ópera gótica</option><option value="propio">Mi ejército</option></select><select id="foe"><option value="cyber">Ciberamenazas</option><option value="kitchen">Cocina</option><option value="mafia">Mafia</option><option value="bugs">Insectos</option><option value="pirates">Piratas</option><option value="all">Fantasía</option><option value="sports">Deportes</option><option value="cold">Guerra fría</option><option value="billar">Billar</option><option value="egipto">Egipto</option><option value="opera">Ópera gótica</option><option value="propio">Mi ejército</option></select><select id="rival"><option value="4" selected>IA</option></select><button id="new"></button><button id="undo"></button><button id="pausa"></button><button id="personalizar"></button><button id="enfoque"></button><button id="crear"></button><div id="ready"></div><div id="info"></div><ul id="log"></ul><div id="promo"></div><div id="ia"><div id="bandos" hidden></div></div></div>
 <script src="dibujos.js"></script>
 <script src="juego.js"></script>
 <script src="redibujos.js"></script>
@@ -38,6 +38,45 @@ const quiere=VISTA.quiere;let actual=null;
 VISTA.quiere=m=>{if(m!==actual){actual=m;saltada=false}return quiere(m)};
 $('saltar').onclick=()=>{saltada=true;limpiarFx()};
 })();
+</script>
+<script>/* el torneo se viste con los colores de la partida que se está viendo */
+(()=>{
+/* [color, fondo, carpeta del suelo] */
+const C={opera:['#d9a6b8','#2a0f24'],egipto:['#f0b030','#4a2a08','egipto'],cyber:['#2fe0c8','#0b2b3c','cyber'],kitchen:['#ff6a45','#471024','cocina'],pirates:['#55a8ff','#0d2946','piratas'],mafia:['#ff5d74','#43101c'],bugs:['#a6d84a','#22360c'],all:['#b792ff','#2a1a52'],sports:['#4fe09a','#0c3a28'],cold:['#a9bbe0','#1f2840'],billar:['#f0c468','#0b3a2e'],propio:['#e8a317','#2e2145']};
+const h=document.documentElement,css=document.createElement('style');
+css.textContent=`html{background:linear-gradient(var(--fr),transparent 45%) fixed,radial-gradient(ellipse at 50% 45%,var(--f),#07040d 75%) fixed #07040d}body{background:none}
+.tema-suelo{position:fixed;left:0;bottom:0;width:100%;height:36%;z-index:-1;opacity:.4;pointer-events:none}
+header h1,#motor .motor-cab>b,#torneo h3,#cartel{font-family:'Grenze Gotisch',serif;font-weight:600;color:var(--ac)}
+header h1{font-size:3rem}#cartel{font-size:1.4rem}#torneo h3{font-size:1.15rem!important;opacity:1!important}
+button.t,a.t,header select{border-radius:14px}
+#torneo,.zone{border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:16px}
+#board{border-color:var(--ac);box-shadow:0 0 34px color-mix(in srgb,var(--ac) 40%,transparent)}
+#torneo .lin:has([data-ej]){display:inline-flex;box-sizing:border-box;width:calc(50% - 8px);margin:4px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--e) 55%,transparent);border-left:6px solid var(--e);border-radius:12px;background:color-mix(in srgb,var(--e) 10%,transparent)}
+@media(max-width:600px){#torneo .lin:has([data-ej]){width:calc(100% - 8px)}}
+${Object.entries(C).map(([k,v])=>`#torneo .lin:has([data-ej="${k}"]){--e:${v[0]}}`).join('')}
+@property --pct{syntax:'<percentage>';inherits:true;initial-value:50%}
+#board.medido{position:relative;--pct:50%;transition:--pct .4s}
+#board.medido::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--ac) 38%,transparent) calc(var(--pct) - 2px),#fff calc(var(--pct) - 2px) calc(var(--pct) + 2px),color-mix(in srgb,var(--rival) 38%,transparent) calc(var(--pct) + 2px))}
+#board.medido .p{z-index:2}`;
+document.head.append(css);
+const suelo=document.createElement('img');suelo.className='tema-suelo';suelo.alt='';suelo.hidden=true;document.body.prepend(suelo);
+let turno=0;
+const vestir=(w,b)=>{const[c,f,dir]=C[w]||['#e8a317','#2e2145'],[rc,rf]=C[b]||[c,f],n=++turno;
+ h.dataset.theme='dark';
+ for(const[k,v]of Object.entries({'--ac':c,'--f':f,'--rival':rc,'--fr':rf,'--bg':'#07040d','--card':'#140d1e','--l':`color-mix(in srgb,${c} 22%,#e6dfec)`,'--d':`color-mix(in srgb,${c} 42%,#22182e)`}))h.style.setProperty(k,v);
+ const pon=src=>{if(n==turno){suelo.src=src;suelo.hidden=false}};
+ if(dir)pon(`img/${dir}/suelo.svg`);
+ else fetch('img/piratas/suelo.svg').then(r=>r.ok?r.text():Promise.reject()).then(s=>pon('data:image/svg+xml,'+encodeURIComponent(s.replaceAll('#55a8ff',c)))).catch(()=>{})};
+const inicio=VISTA.inicio;VISTA.inicio=(s,m)=>{vestir(m.blancas,m.negras);inicio(s,m)};
+vestir();
+/* tablero teñido según el motor observador */
+const tablero=$('board'),barra=$('barra-w'),motor=$('motor-cuerpo'),opcion=document.createElement('label');
+opcion.style.cssText='display:flex;gap:6px;align-items:center;margin-top:8px;font-size:.9rem;cursor:pointer';
+opcion.innerHTML='<input type="checkbox"> Tablero de colores';motor.append(opcion);
+const tinte=opcion.firstChild;try{tinte.checked=localStorage.getItem('tablero-color')!='0'}catch(e){tinte.checked=true}
+const medir=()=>{tablero.classList.toggle('medido',tinte.checked&&!motor.hidden&&!!barra.style.width);if(barra.style.width)tablero.style.setProperty('--pct',barra.style.width)};
+tinte.onchange=()=>{try{localStorage.setItem('tablero-color',tinte.checked?'1':'0')}catch(e){}medir()};
+const ojo=new MutationObserver(medir);ojo.observe(barra,{attributeFilter:['style']});ojo.observe(motor,{attributeFilter:['hidden']});medir()})();
 </script>
 <script src="torneo.js"></script>
 </body></html>

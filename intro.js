@@ -1,5 +1,6 @@
 /* entrada de partida: enfoque, despliegue, sello y cinta */
 (()=>{
+if(new URLSearchParams(location.search).has('solo'))return; /* en Poderes no hay entrada */
 const COLOR={cyber:'#4fd8c4',kitchen:'#e06a45',mafia:'#c4324c',bugs:'#7fbf4a',pirates:'#4aa3e0',all:'#d9a94a'};
 const marco=document.querySelector('.marco'),tablero=$('board'),listos=$('ready');
 let relojes=[],anims=[],capas=[],ultimo='';

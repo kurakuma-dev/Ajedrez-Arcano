@@ -293,3 +293,15 @@ header .ctl{grid-template-columns:1fr}
 .enfoque aside{flex:none;width:var(--lado);align-items:center}
 .enfoque .row{justify-content:center}
 .enfoque .row .t{flex:none}
+
+/* elección de ejército: grilla de escudos */
+.duelo .menu{width:min(440px,calc(100vw - 32px));box-sizing:border-box}
+.duelo .menu ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:min(62vh,440px)}
+.duelo .menu li{flex-direction:column;justify-content:flex-start;gap:4px;padding:8px 2px;text-align:center;border:2px solid transparent;border-radius:10px;font-size:.8rem;line-height:1.15;overflow-wrap:anywhere}
+.duelo .menu li .ico{width:auto}
+.duelo .menu li .ico .escudo{width:48px;height:56px}
+.duelo .menu li .sub{margin:0;font-size:.65rem;white-space:normal}
+.duelo .menu li[aria-selected=true]{border-color:var(--ac);background:rgba(229,169,60,.14)}
+.duelo .menu li.aparte{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px}
+.duelo .menu li.aparte .ico .escudo{width:28px;height:33px}
+@media(max-width:480px){.duelo .menu ul{grid-template-columns:repeat(3,minmax(0,1fr))}}

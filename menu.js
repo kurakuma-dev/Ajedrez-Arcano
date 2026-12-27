@@ -1,6 +1,6 @@
 /* menús propios; los <select> ocultos siguen guardando el valor que lee el juego */
 (()=>{
-const EJ={cyber:'ITWXU',kitchen:'EZVSO',mafia:'HnYLg',bugs:'arqfv',pirates:'pholk',all:'JFDMGC',sports:'tuemj',cold:'dcbwy',billar:'Azsix',egipto:'ΔΘΠΣΨ',
+const EJ={opera:'ΛΞΦΩñ',cyber:'ITWXU',kitchen:'EZVSO',mafia:'HnYLg',bugs:'arqfv',pirates:'pholk',all:'JFDMGC',sports:'tuemj',cold:'dcbwy',billar:'Azsix',egipto:'ΔΘΠΣΨ',
  get propio(){const[f,p]=EJERCITO.propio;return[...new Set(f+p)].filter(t=>!'KQRBNP'.includes(t)).join('')}};
 const icono=t=>P[t][0];
 function menu(id,rico){

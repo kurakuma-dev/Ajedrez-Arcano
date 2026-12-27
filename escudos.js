@@ -48,6 +48,10 @@ propio:armar({lema:'Tus reglas, tus piezas',forma:'M4 4H44V26C44 42 35 49 24 54C
 egipto:armar({lema:'El sol vuelve a salir',forma:'M16 2H32L35 12L46 16L41 54H7L2 16L13 12Z',campo:'#1d3f8f',luz:'#f3d583',sombra:'#8a6a22',
  fondo:p('M9 18H16L12 51H9ZM39 18H32L36 51H39Z','#d9a94a','opacity=".55"'),
  detras:doble(raya('M19 14L6 20M18 18L7 27M18 22L9 34','#3fd8e8',1.6)),
- emblema:'<circle cx="24" cy="12" r="6" fill="#e8a317"/>'+p('M10 29Q24 17 38 29Q24 39 10 29Z')+'<circle cx="24" cy="28.500" r="4.500" fill="#1d3f8f"/>'+raya('M24 34V46M28 34Q32 44 38 41','#f6eedc',2.6)})
+ emblema:'<circle cx="24" cy="12" r="6" fill="#e8a317"/>'+p('M10 29Q24 17 38 29Q24 39 10 29Z')+'<circle cx="24" cy="28.500" r="4.500" fill="#1d3f8f"/>'+raya('M24 34V46M28 34Q32 44 38 41','#f6eedc',2.6)}),
+opera:armar({lema:'La función no termina',forma:'M4 54V18C4 8 14 6 24 2C34 6 44 8 44 18V54L34 49L24 54L14 49Z',campo:'#2a1226',luz:'#e6d3a3',sombra:'#6d1f35',
+ fondo:p('M6 17C12 10 18 10 22 8C18 24 14 34 6 40ZM42 17C36 10 30 10 26 8C30 24 34 34 42 40Z','#7a1f38'),
+ detras:doble(raya('M9 47Q10 38 16 34','#e6d3a3',1.2)),
+ emblema:p('M13 14Q24 19 35 14V29C35 38 29 43 24 43S13 38 13 29Z')+p('M16 24Q19 20 22.500 24Q19 27 16 24ZM25.500 24Q29 20 32 24Q29 27 25.500 24ZM18 36Q24 29 30 36Q24 33 18 36Z','#2a1226')+raya('M24 16.500L22 21L25 25L23 30','#2a1226',1)})
 };
 })();
