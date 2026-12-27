@@ -2,7 +2,7 @@
 (()=>{
 const TOPE=50,CLASICO=['RNBQKBNR','P'];
 const coste=([f,p])=>Math.round(([...f].reduce((a,t)=>a+V[t],0)+8*V[p])*10)/10;
-const valido=e=>Array.isArray(e)&&typeof e[0]=='string'&&e[0].length==8&&[...e[0]].every((t,i)=>P[t]&&(t=='K')==(i==4))&&P[e[1]]&&isP(e[1])&&coste(e)<=TOPE;
+const valido=e=>Array.isArray(e)&&typeof e[0]=='string'&&e[0].length==8&&[...e[0]].every((t,i)=>P[t]&&!'ηΓJFDGMC'.includes(t)&&(t=='K')==(i==4))&&P[e[1]]&&isP(e[1])&&coste(e)<=TOPE;
 let guardado;try{guardado=JSON.parse(localStorage.getItem('ejercito-propio'))}catch(e){}
 EJERCITO.propio=valido(guardado)?guardado:[...CLASICO];
 
@@ -13,7 +13,7 @@ let borrador,hueco=0; /* 0-7 fila de atrás, 8 peones */
 const con=t=>{const[f,p]=borrador;return hueco==8?[f,t]:[f.slice(0,hueco)+t+f.slice(hueco+1),p]};
 function pintar(){
  const[f,p]=borrador,total=coste(borrador),actual=hueco==8?p:f[hueco];
- const opciones=Object.keys(P).filter(t=>V[t]!=null&&!'Kðþ'.includes(t)&&isP(t)==(hueco==8));
+ const opciones=Object.keys(P).filter(t=>V[t]!=null&&!'KðþηΓJFDGMC'.includes(t)&&isP(t)==(hueco==8));
  dlg.innerHTML=`<h2 id="taller-tit">Mi ejército</h2>
  <p class="puntos"><b>${num(total)}</b> de ${TOPE} puntos. Libres: ${num(Math.round((TOPE-total)*10)/10)}</p><div class="medidor"><i style="width:${total/TOPE*100}%"></i></div>
  <div class="fila">${[...f].map((t,i)=>`<button type="button" data-h="${i}" aria-pressed="${i==hueco}" ${i==4?'disabled':''} aria-label="Casilla ${'abcdefgh'[i]}: ${P[t][1]}">${ficha(t)}</button>`).join('')}</div>

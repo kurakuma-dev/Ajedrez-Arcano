@@ -53,33 +53,48 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .carta span{display:inline-block;margin:14px 4px 0;padding:8px 22px;border-radius:99px;background:var(--c);color:#100a08;font-weight:700;font-size:.95rem}
 .carta:hover span,.carta:focus-visible span{filter:brightness(1.15)}
 .poderes{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:calc(122px + env(safe-area-inset-bottom));white-space:nowrap;background:#140d1ee6;border:1px solid var(--c);border-radius:99px;padding:3px 16px;font-size:.9rem}
+@media(max-width:600px){
+.mas{padding-top:36px}.mas>p{margin-bottom:20px}
+.cartas{gap:18px}
+.carta{display:grid;grid-template-columns:44% minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:12px}
+.carta img{grid-column:1;grid-row:1/-1;align-self:center;border-width:3px;border-radius:12px}
+.carta h3,.carta p,.carta span{grid-column:2;justify-self:start;margin:0}
+.carta h3{grid-row:2;font-size:1.4rem}
+.carta p{grid-row:3;font-size:.85rem;line-height:1.25}
+.carta span{grid-row:4;margin-top:8px;padding:5px 12px;font-size:.8rem}
+}
 </style></head><body>
 <main class="carrusel" aria-roledescription="carrusel" aria-label="Ejércitos">
 <header><h1><img src="logo-blanco.svg" alt="" width="64" height="64">Ajedrez Arcano</h1><p>El ajedrez de siempre, con ejércitos que rompen las reglas.</p></header>
 <div class="pista">
-<section class="escena" style="--c:#f0b030;--f:#4a2a08" aria-roledescription="diapositiva" aria-label="Egipto, 1 de 4">
+<section class="escena" style="--c:#f0b030;--f:#4a2a08" aria-roledescription="diapositiva" aria-label="Egipto, 1 de 5">
 <img class="fondo" src="img/egipto/fondo.svg" alt="" draggable="false"><img class="circulo" src="img/egipto/circulo.svg" alt="" draggable="false"><img class="suelo" src="img/egipto/suelo.svg" alt="" draggable="false"><img class="columna izq" src="img/egipto/decor-izq.svg" alt="" draggable="false"><img class="columna der" src="img/egipto/decor-der.svg" alt="" draggable="false">
 <div class="piezas" role="img" aria-label="Sobek, Sekhmet y Horus"><img class="lado" src="img/egipto/pieza-izq.svg" alt="" draggable="false"><img class="centro" src="img/egipto/pieza-centro.svg" alt="" draggable="false"><img class="lado" src="img/egipto/pieza-der.svg" alt="" draggable="false"></div>
 <h2>Egipto</h2><a class="jugar" href="Ajedrez_Arcano.html?ejercito=egipto">Jugar con Egipto</a><a class="poderes" href="poderes.html">Ver sus poderes</a>
 </section>
-<section class="escena" style="--c:#2fe0c8;--f:#0b2b3c" aria-roledescription="diapositiva" aria-label="Ciberamenazas, 2 de 4">
-<img class="fondo" src="img/cyber/fondo.svg" alt="" draggable="false"><img class="circulo" src="img/cyber/circulo.svg" alt="" draggable="false"><img class="suelo" src="img/cyber/suelo.svg" alt="" draggable="false"><img class="columna izq" src="img/cyber/decor-izq.svg" alt="" draggable="false"><img class="columna der" src="img/cyber/decor-der.svg" alt="" draggable="false">
-<div class="piezas" role="img" aria-label="Gusano, Bomba lógica y Ransomware"><img class="lado" src="img/cyber/pieza-izq.svg" alt="" draggable="false"><img class="centro" src="img/cyber/pieza-centro.svg" alt="" draggable="false"><img class="lado" src="img/cyber/pieza-der.svg" alt="" draggable="false"></div>
-<h2>Ciberamenazas</h2><a class="jugar" href="Ajedrez_Arcano.html?ejercito=cyber">Jugar con Ciberamenazas</a><a class="poderes" href="poderes.html?ejercito=cyber">Ver sus poderes</a>
+<section class="escena" style="--c:#d9a6b8;--f:#2a0f24" aria-roledescription="diapositiva" aria-label="Ópera gótica, 2 de 5">
+<img class="fondo" src="img/opera/fondo.svg" alt="" draggable="false"><img class="circulo" src="img/opera/circulo.svg" alt="" draggable="false"><img class="suelo" src="img/opera/suelo.svg" alt="" draggable="false"><img class="columna izq" src="img/opera/decor-izq.svg" alt="" draggable="false"><img class="columna der" src="img/opera/decor-der.svg" alt="" draggable="false">
+<div class="piezas" role="img" aria-label="Piezas de la Ópera gótica"><img class="lado" src="img/opera/pieza-izq.svg" alt="" draggable="false"><img class="centro" src="img/opera/pieza-centro.svg" alt="" draggable="false"><img class="lado" src="img/opera/pieza-der.svg" alt="" draggable="false"></div>
+<h2>Ópera gótica</h2><a class="jugar" href="Ajedrez_Arcano.html?ejercito=opera">Jugar con Ópera gótica</a><a class="poderes" href="poderes.html?ejercito=opera">Ver sus poderes</a>
 </section>
-<section class="escena" style="--c:#ff6a45;--f:#471024" aria-roledescription="diapositiva" aria-label="La cocina, 3 de 4">
+<section class="escena" style="--c:#ff6a45;--f:#471024" aria-roledescription="diapositiva" aria-label="La cocina, 3 de 5">
 <img class="fondo" src="img/cocina/fondo.svg" alt="" draggable="false"><img class="circulo" src="img/cocina/circulo.svg" alt="" draggable="false"><img class="suelo" src="img/cocina/suelo.svg" alt="" draggable="false"><img class="columna izq" src="img/cocina/decor-izq.svg" alt="" draggable="false"><img class="columna der" src="img/cocina/decor-der.svg" alt="" draggable="false">
 <div class="piezas" role="img" aria-label="Sartén, Olla a presión y Batidora"><img class="lado" src="img/cocina/pieza-izq.svg" alt="" draggable="false"><img class="centro" src="img/cocina/pieza-centro.svg" alt="" draggable="false"><img class="lado" src="img/cocina/pieza-der.svg" alt="" draggable="false"></div>
 <h2>La cocina</h2><a class="jugar" href="Ajedrez_Arcano.html?ejercito=kitchen">Jugar con La cocina</a><a class="poderes" href="poderes.html?ejercito=kitchen">Ver sus poderes</a>
 </section>
-<section class="escena" style="--c:#55a8ff;--f:#0d2946" aria-roledescription="diapositiva" aria-label="Piratas, 4 de 4">
+<section class="escena" style="--c:#55a8ff;--f:#0d2946" aria-roledescription="diapositiva" aria-label="Piratas, 4 de 5">
 <img class="fondo" src="img/piratas/fondo.svg" alt="" draggable="false"><img class="circulo" src="img/piratas/circulo.svg" alt="" draggable="false"><img class="suelo" src="img/piratas/suelo.svg" alt="" draggable="false"><img class="columna izq" src="img/piratas/decor-izq.svg" alt="" draggable="false"><img class="columna der" src="img/piratas/decor-der.svg" alt="" draggable="false">
 <div class="piezas" role="img" aria-label="Galeón, Cañones y Grumete"><img class="lado" src="img/piratas/pieza-izq.svg" alt="" draggable="false"><img class="centro" src="img/piratas/pieza-centro.svg" alt="" draggable="false"><img class="lado" src="img/piratas/pieza-der.svg" alt="" draggable="false"></div>
 <h2>Piratas</h2><a class="jugar" href="Ajedrez_Arcano.html?ejercito=pirates">Jugar con Piratas</a><a class="poderes" href="poderes.html?ejercito=pirates">Ver sus poderes</a>
 </section>
+<section class="escena" style="--c:#a6d84a;--f:#22360c" aria-roledescription="diapositiva" aria-label="Insectos, 5 de 5">
+<img class="fondo" src="img/insectos/fondo.svg" alt="" draggable="false"><img class="circulo" src="img/insectos/circulo.svg" alt="" draggable="false"><img class="suelo" src="img/insectos/suelo.svg" alt="" draggable="false"><img class="columna izq" src="img/insectos/decor-izq.svg" alt="" draggable="false"><img class="columna der" src="img/insectos/decor-der.svg" alt="" draggable="false">
+<div class="piezas" role="img" aria-label="Escarabajo rinoceronte, Mantis y Libélula"><img class="lado" src="img/insectos/pieza-izq.svg" alt="" draggable="false"><img class="centro" src="img/insectos/pieza-centro.svg" alt="" draggable="false"><img class="lado" src="img/insectos/pieza-der.svg" alt="" draggable="false"></div>
+<h2>Insectos</h2><a class="jugar" href="Ajedrez_Arcano.html?ejercito=bugs">Jugar con Insectos</a><a class="poderes" href="poderes.html?ejercito=bugs">Ver sus poderes</a>
+</section>
 </div>
 <button type="button" class="flecha" id="ant" aria-label="Anterior">‹</button><button type="button" class="flecha" id="sig" aria-label="Siguiente">›</button>
-<div class="puntos"><button type="button" class="punto" style="--c:#f0b030" aria-label="Ver Egipto"></button><button type="button" class="punto" style="--c:#2fe0c8" aria-label="Ver Ciberamenazas"></button><button type="button" class="punto" style="--c:#ff6a45" aria-label="Ver La cocina"></button><button type="button" class="punto" style="--c:#55a8ff" aria-label="Ver Piratas"></button></div><a class="torneo" href="torneo.html">🏆 Torneo</a>
+<div class="puntos"><button type="button" class="punto" style="--c:#f0b030" aria-label="Ver Egipto"></button><button type="button" class="punto" style="--c:#d9a6b8" aria-label="Ver Ópera gótica"></button><button type="button" class="punto" style="--c:#ff6a45" aria-label="Ver La cocina"></button><button type="button" class="punto" style="--c:#55a8ff" aria-label="Ver Piratas"></button><button type="button" class="punto" style="--c:#a6d84a" aria-label="Ver Insectos"></button></div><a class="torneo" href="torneo.html">🏆 Torneo</a>
 </main>
 <section class="mas" aria-labelledby="mas-tit">
 <h2 id="mas-tit">Más ejércitos</h2><p>Todos se pueden jugar ya. Elige uno y empieza la partida.</p>
@@ -87,24 +102,21 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <a class="carta" style="--c:#ff5d74" href="Ajedrez_Arcano.html?ejercito=mafia">
 <img src="img/mas/mafia.svg" width="640" height="360" alt="" loading="lazy">
 <h3>Mafia</h3><p>Nada personal</p><span>Jugar con Mafia</span></a>
-<a class="carta" style="--c:#a6d84a" href="Ajedrez_Arcano.html?ejercito=bugs">
-<img src="img/mas/bugs.svg" width="640" height="360" alt="" loading="lazy">
-<h3>Insectos</h3><p>El enjambre no retrocede</p><span>Jugar con Insectos</span></a>
-<a class="carta" style="--c:#b792ff" href="Ajedrez_Arcano.html?ejercito=all">
-<img src="img/mas/all.svg" width="640" height="360" alt="" loading="lazy">
-<h3>Fantasía</h3><p>Magia, alas y escamas</p><span>Jugar con Fantasía</span></a>
+<a class="carta" style="--c:#ff4d6d" href="Ajedrez_Arcano.html?ejercito=circo">
+<img src="img/mas/circo.svg" width="640" height="360" alt="" loading="lazy">
+<h3>Circo</h3><p>Pasen y vean</p><span>Jugar con Circo</span></a>
 <a class="carta" style="--c:#4fe09a" href="Ajedrez_Arcano.html?ejercito=sports">
 <img src="img/mas/sports.svg" width="640" height="360" alt="" loading="lazy">
 <h3>Deportes</h3><p>Se juega hasta el pitido final</p><span>Jugar con Deportes</span></a>
-<a class="carta" style="--c:#a9bbe0" href="Ajedrez_Arcano.html?ejercito=cold">
+<a class="carta" style="--c:#809cf5" href="Ajedrez_Arcano.html?ejercito=cold">
 <img src="img/mas/cold.svg" width="640" height="360" alt="" loading="lazy">
 <h3>Guerra fría</h3><p>Nadie es quien dice ser</p><span>Jugar con Guerra fría</span></a>
 <a class="carta" style="--c:#f0c468" href="Ajedrez_Arcano.html?ejercito=billar">
 <img src="img/mas/billar.svg" width="640" height="360" alt="" loading="lazy">
 <h3>Billar</h3><p>Cada golpe deja otro preparado</p><span>Jugar con Billar</span></a>
-<a class="carta" style="--c:#d9a6b8" href="Ajedrez_Arcano.html?ejercito=opera">
-<img src="img/mas/opera.svg" width="640" height="360" alt="" loading="lazy">
-<h3>Ópera gótica</h3><p>La función no termina</p><span>Jugar con Ópera gótica</span></a>
+<a class="carta" style="--c:#2fe0c8" href="Ajedrez_Arcano.html?ejercito=cyber">
+<img src="img/mas/cyber.svg" width="640" height="360" alt="" loading="lazy">
+<h3>Ciberamenazas</h3><p>Una brecha basta</p><span>Jugar con Ciberamenazas</span></a>
 </div></section>
 <script>
 (()=>{const pista=document.querySelector('.pista'),escenas=[...pista.children],puntos=[...document.querySelectorAll('.punto')];

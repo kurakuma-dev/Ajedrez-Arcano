@@ -1,12 +1,12 @@
 /* menús propios; los <select> ocultos siguen guardando el valor que lee el juego */
 (()=>{
-const EJ={opera:'ΛΞΦΩñ',cyber:'ITWXU',kitchen:'EZVSO',mafia:'HnYLg',bugs:'arqfv',pirates:'pholk',all:'JFDMGC',sports:'tuemj',cold:'dcbwy',billar:'Azsix',egipto:'ΔΘΠΣΨ',
+const EJ={opera:'ΛΞΦΩñ',cyber:'ITWXU',kitchen:'EZVSO',mafia:'HnYLg',bugs:'arqfv',pirates:'pholk',circo:'αβγδε',sports:'tuemj',cold:'dcbwy',billar:'Azsix',egipto:'ΔΘΠΣΨ',
  get propio(){const[f,p]=EJERCITO.propio;return[...new Set(f+p)].filter(t=>!'KQRBNP'.includes(t)).join('')}};
 const icono=t=>P[t][0];
 function menu(id,rico){
  const sel=$(id),campo=sel.closest('.campo'),ops=[...sel.options];
  const datos=ops.map(o=>{const m=o.text.match(/^(.*?)\s*\((.*)\)$/);
-  return{v:o.value,n:m?m[1]:o.text,sub:!rico?'':m?m[2]:o.value=='propio'?'a tu gusto':EJ[o.value].length+' piezas nuevas'}});
+  return{v:o.value,n:m?m[1]:o.text,sub:!rico?'':m?m[2]:o.value=='propio'?'a tu gusto':''}});
  const bt=document.createElement('button'),panel=document.createElement('div'),ul=document.createElement('ul'),vista=document.createElement('div');
  bt.type='button';bt.className='sel-bt';bt.id=id+'-bt';bt.setAttribute('aria-haspopup','listbox');bt.setAttribute('aria-labelledby',id+'-rot '+id+'-bt');
  panel.className='menu';ul.setAttribute('role','listbox');ul.tabIndex=-1;ul.id=id+'-lista';ul.setAttribute('aria-labelledby',id+'-rot');
