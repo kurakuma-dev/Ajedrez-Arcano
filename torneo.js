@@ -3,7 +3,7 @@
 const CLAVE='torneo-arcano',BANDO=['Veteranos','Retadores'],CLASE='RNBQKBNR',LIMITE=200;
 const ids=()=>[...$('mode').options].map(o=>o.value),nombre=id=>[...$('mode').options].find(o=>o.value==id).text;
 let T=null,corriendo=false,turnoCorrida=0,ultimo=0;
-try{T=JSON.parse(localStorage.getItem(CLAVE));if(T&&!T.cuadro)T=null}catch(e){}
+try{T=JSON.parse(localStorage.getItem(CLAVE));if(T&&(!T.cuadro||T.cuadro.some(id=>!EJERCITO[id])))T=null}catch(e){}
 
 /* cede el control a la página cada 40 ms para que no se congele */
 const canal=new MessageChannel();let seguir;canal.port1.onmessage=()=>seguir();
@@ -140,13 +140,36 @@ css.textContent+='#torneo .mandos2{display:flex;flex-wrap:wrap;align-items:cente
  '#torneo .acordeon{border:1px solid var(--linea);border-radius:10px;padding:0 12px}#torneo summary{display:flex;justify-content:space-between;align-items:center;list-style:none;cursor:pointer;padding:10px 0;font-weight:700;outline:none}#torneo summary::-webkit-details-marker{display:none}#torneo summary::after{content:"▾";opacity:.6}#torneo [open]>summary::after{content:"▴"}#torneo .acordeon:has(summary:focus-visible){border-color:var(--ac)}'+
  '#torneo .acordeon ul{list-style:none;margin:0;padding:0 0 8px;max-height:18rem;overflow-y:auto;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#665386 transparent}#torneo .acordeon li{display:flex;align-items:center;gap:10px;margin:0;padding:7px 8px;border-top:1px solid var(--linea);border-left:3px solid transparent}#torneo li>span:nth-child(2){flex:1}'+
  '#torneo li.botin{--e:#e8a317}#torneo li.herencia{--e:#9d8cff}#torneo li.resultado{--e:#8fb8a0}#torneo li.nuevo{border-left-color:var(--e);background:color-mix(in srgb,var(--e) 8%,transparent)}#torneo .tipo{flex:none;width:6rem;text-align:center;font-size:.72rem;font-weight:700;border-radius:20px;padding:2px 0;border:1px solid var(--e);background:color-mix(in srgb,var(--e) 18%,transparent)}#torneo .pts{flex:none;font-size:.75rem;white-space:nowrap;border-radius:20px;padding:2px 9px;background:var(--linea)}';
+css.textContent+='#torneo .bandos-t{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}#torneo .b1{--g:#e8a317}#torneo .b2{--g:#9d8cff}#torneo .bando{border:2px solid var(--g);border-radius:14px;padding:8px;background:color-mix(in srgb,var(--g) 14%,transparent)}#torneo #plantel .bando h3{color:var(--g);opacity:1}#torneo .puestos{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
+ '#torneo .ficha,#torneo .hueco{position:relative;box-sizing:border-box;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:10px;font:inherit;font-size:.8rem;color:inherit}#torneo .ficha{border:1px solid var(--g);background:var(--card);cursor:pointer}#torneo .ficha i{position:absolute;top:3px;right:7px;font-style:normal;opacity:.6}#torneo .hueco{border:2px dashed var(--g);opacity:.45}'+
+ '#torneo #plantel svg.escudo{width:52px;height:60px}#torneo .contra{font:600 2rem "Grenze Gotisch",serif}#torneo .banca{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#torneo .suplente{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:1px solid var(--linea);border-radius:10px;font-size:.8rem}#torneo .suplente>div{display:flex;gap:4px}#torneo .suplente button{min-height:32px;border:1px solid var(--g);border-radius:8px;background:color-mix(in srgb,var(--g) 18%,transparent);color:inherit;font:inherit;font-size:.75rem;cursor:pointer}#torneo button:disabled{opacity:.35;cursor:default}'+
+ '@media(max-width:600px){#torneo .bandos-t{grid-template-columns:1fr}#torneo .contra{text-align:center}}';
 document.head.append(css);
 const arena=document.getElementById('torneo'),dlg=arena||document.createElement('dialog');if(!arena){dlg.id='torneo';document.body.append(dlg)}
 const estado=t=>{const av=escena_.querySelector('.avance');if(av&&!puerta)av.textContent=t;const n=dlg.querySelector('#t-estado');if(n)n.textContent=t};
 const escudo=id=>ESCUDOS[id].mini;
+/* elección de bandos: 0 banquillo, 1 veteranos, 2 retadores */
+let equipos=null;
+const enBando=j=>ids().filter(v=>equipos[v]==j),listos=()=>enBando(1).length==4&&enBando(2).length==4;
+function plantel(){
+ equipos??=Object.fromEntries(ids().map((v,i)=>[v,i<4?1:i<8?2:0]));
+ const grupo=j=>{const l=enBando(j);return`<div class="bando b${j}"><h3>${BANDO[j-1]} <small>${l.length}/4</small></h3><div class="puestos">${[0,1,2,3].map(i=>{const v=l[i];
+   return v?`<button type="button" class="ficha" data-mv="${v}" data-to="0" aria-label="Sacar a ${nombre(v)} de ${BANDO[j-1]}">${ESCUDOS[v].svg}<span>${nombre(v)}</span><i aria-hidden="true">✕</i></button>`:'<div class="hueco">Libre</div>'}).join('')}</div></div>`};
+ const banca=enBando(0);
+ return`<div class="bandos-t">${grupo(1)}<b class="contra" aria-hidden="true">VS</b>${grupo(2)}</div>
+  <h3>Banquillo</h3><div class="banca">${banca.length?banca.map(v=>`<div class="suplente">${ESCUDOS[v].svg}<span>${nombre(v)}</span><div>${[1,2].map(j=>`<button type="button" class="b${j}" data-mv="${v}" data-to="${j}" ${enBando(j).length<4?'':'disabled'} aria-label="Pasar ${nombre(v)} a ${BANDO[j-1]}">+ ${BANDO[j-1]}</button>`).join('')}</div></div>`).join(''):'<p>No queda nadie fuera.</p>'}</div>
+  <button type="button" class="t" data-sortear>🎲 Sortear bandos</button>`;
+}
+function elegirBando(b){
+ if(b.dataset.mv)equipos[b.dataset.mv]=+b.dataset.to;
+ else{const l=ids().sort(()=>Math.random()-.5);l.forEach((v,i)=>equipos[v]=i<4?1:i<8?2:0)}
+ dlg.querySelector('#plantel').innerHTML=plantel();
+ dlg.querySelector('[data-a="crear"]').disabled=!listos();
+ estado(listos()?'':'Cada bando necesita 4 ejércitos. Toca uno para sacarlo.');
+}
 function pintar(){
  if(!T){dlg.innerHTML=`<h2>🏆 Torneo</h2><p>Elige 4 veteranos y 4 retadores.</p>
-  ${ids().map((v,i)=>`<label class="lin">${escudo(v)}<span>${nombre(v)}</span><select data-ej="${v}">${['Fuera',...BANDO].map((b,j)=>`<option value="${j}"${j==(i<4?1:i<8?2:0)?' selected':''}>${b}</option>`).join('')}</select></label>`).join('')}
+  <div id="plantel">${plantel()}</div>
   <label class="lin"><span>Partidas por duelo</span><input id="t-partidas" type="number" min="2" value="44"></label>
   <label class="lin"><span>Partidas de prueba por pieza</span><input id="t-pruebas" type="number" min="2" value="24"></label>
   <label class="lin"><span>Nivel de la IA</span><select id="t-nivel"><option value="1">Fácil (rápido)</option><option value="2">Media (lento)</option></select></label>
@@ -181,7 +204,7 @@ function registro(t,i){
  return`<li class="${tipo}${i<3?' nuevo':''}"><span class="tipo">${etiqueta}</span><span>${texto}</span>${pts}</li>`;
 }
 function crear(){
- const q=s=>dlg.querySelector(s),b=[1,2].map(j=>[...dlg.querySelectorAll('[data-ej]')].filter(x=>x.value==j).map(x=>x.dataset.ej).sort(()=>Math.random()-.5));
+ const q=s=>dlg.querySelector(s),b=[1,2].map(j=>enBando(j).sort(()=>Math.random()-.5));
  if(b[0].length!=4||b[1].length!=4)return estado(`Hay ${b[0].length} veteranos y ${b[1].length} retadores. Deben ser 4 y 4.`);
  const ej={};b.forEach((l,j)=>l.forEach(id=>ej[id]={id,bando:j,filas:[...EJERCITO[id]],mejoras:[],ganadas:[],fuera:false}));
  const par=v=>Math.max(2,Math.round(+v/2)*2||2);
@@ -189,7 +212,7 @@ function crear(){
  T={ej,cuadro,res:[],ronda:[...cuadro],hechos:[],log:[],partidas:par(q('#t-partidas').value),pruebas:par(q('#t-pruebas').value),nivel:+q('#t-nivel').value};
  guardar();correr();
 }
-dlg.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
+dlg.onclick=e=>{const m=e.target.closest('[data-mv],[data-sortear]');if(m)return elegirBando(m);const a=e.target.closest('button')?.dataset.a;if(!a)return;
  if(a=='crear')crear();else if(a=='seguir')correr();else if(a=='pausa')pausar();else if(a=='cerrar')dlg.close();
  else if(a=='nuevo'&&e.target.textContent!='¿Borrar y empezar?')e.target.textContent='¿Borrar y empezar?';
  else{pausar();T=null;try{localStorage.removeItem(CLAVE)}catch(x){}pintar()}};

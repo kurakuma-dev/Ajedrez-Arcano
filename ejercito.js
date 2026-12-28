@@ -33,3 +33,5 @@ dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.datase
  const marca=d.h!=null?`[data-h="${d.h}"]`:d.t?`[data-t="${d.t}"]`:'[data-clasico]';pintar();dlg.querySelector(marca)?.focus()};
 $('crear').onclick=()=>{borrador=[...EJERCITO.propio];hueco=0;pintar();dlg.showModal()};
 })();
+/* la portada enlaza con ?taller=1 para abrir Mi ejército */
+if(new URLSearchParams(location.search).has('taller'))addEventListener('load',()=>document.getElementById('crear').click());

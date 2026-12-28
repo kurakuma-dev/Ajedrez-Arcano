@@ -163,7 +163,7 @@ function pseudo(s,i){
    else{slide(A);if(!p.cd){const k=A.map(([y,x])=>primera(y,x)?.n).filter(rival);if(k.length)tiro(k,'Tiro de apertura',{wait:3})}}}break;
   case'y':slide(A);[[0,1],[1,0],[1,1],[1,-1]].forEach(([y,x])=>{const fire=[1,-1].map(g=>{for(let k=1;inb(r+y*g*k,c+x*g*k);k++){const n=(r+y*g*k)*8+c+x*g*k;if(b[n])return b[n].s!=p.s&&b[n].t!='K'?n:null}return null}).filter(n=>n!=null);if(fire.length)out.push({f:i,to:i,at:fire[0],fire,ammo:true,act:'Disparar'})});break;
   case'e':slide(X);break;case'u':{steps(L);const d=p.s=='w'?-8:8,peon=near(i).find(n=>b[n]?.s==p.s&&isP(b[n].t));
-    if(!p.cd&&peon!=null)L.forEach(([y,x])=>{if(!inb(r+y,c+x))return;const z=(r+y)*8+c+x,f=z+d,q=b[f];if(!b[z]&&f>7&&f<56&&q&&q.s!=p.s&&q.t!='K'&&!guarded(b,f))out.push({f:i,to:z,cap:true,ep:f,drop:[peon,f],cool:3})})}break;
+    if(!p.cd&&peon!=null)L.forEach(([y,x])=>{if(!inb(r+y,c+x))return;const z=(r+y)*8+c+x,f=z+d,q=b[f];if(!b[z]&&f>7&&f<56&&q&&q.s!=p.s&&q.t!='K'&&!guarded(b,f))out.push({f:i,to:z,cap:true,ep:f,drop:[peon,f],cool:3,act:'Bajar peón'})})}break;
   case'm':slide(A);if(!p.cd)near(i).forEach(n=>{if(b[n]?.s==p.s&&isP(b[n].t))out.push({f:i,to:n,knight:true,cool:4})});break;
   case'o':steps(L);break;case'h':slide(O);break;case'k':slide(A);break;
   case'l':slide(X);if(!p.cd)X.forEach(([y,x])=>{let over=false;for(let k=1;inb(r+y*k,c+x*k);k++){if(over)add(r+y*k,c+x*k,undefined,{cool:3});if(at(b,r+y*k,c+x*k))over=true}});break;
@@ -749,7 +749,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classL
 new MutationObserver(()=>{const q=$('board').children,pon=(n,t)=>q[n]?.insertAdjacentHTML('beforeend',`<span class="tag st">${t}</span>`);
  (S.mines||[]).forEach(x=>pon(x.i,'💣'));S.b.forEach((p,n)=>{if(p?.tie)pon(n,'🔗');if(p?.mark&&p.held)pon(n,'🗿');if(p?.t=='y')pon(n,(p.ammo??12)+' balas')});
  const sp=sel!=null&&S.b[sel],pr=$('promo');pr.querySelector('.accion')?.remove();
- if(sp&&sp.s==S.turn&&!bot()&&!S.over&&'cbyAzsixΠΣΨΩñΓDJγδε'.includes(sp.t)){const todas=legal(S,sel),acc=sp.t=='J'?[...new Set(todas.filter(m=>m.con!=null).map(m=>m.to))].map(to=>({f:sel,to,salto:true,act:'Saltar e intercambiar'})):todas.filter(m=>m.act);if(!acc.length)return;
+ if(sp&&sp.s==S.turn&&!bot()&&!S.over&&'ucbyAzsixΠΣΨΩñΓDJγδε'.includes(sp.t)){const todas=legal(S,sel),acc=sp.t=='J'?[...new Set(todas.filter(m=>m.con!=null).map(m=>m.to))].map(to=>({f:sel,to,salto:true,act:'Saltar e intercambiar'})):todas.filter(m=>m.act);if(!acc.length)return;
   const bt=document.createElement('button');bt.type='button';bt.className='t accion';const activo=moves.length&&moves.every(m=>m.act||m.con!=null&&m.at!=null);
   bt.textContent=activo?'Cancelar':acc[0].act;bt.onclick=()=>{moves=activo?todas.filter(m=>m.runa==null&&m.con==null):acc;draw()};pr.append(bt)}
 }).observe($('board'),{childList:true});

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Reproductor · Ajedrez Arcano</title>
+<meta name="claude:search" content="Variante de ajedrez con piezas especiales como Acróbata, Domador de sombras, Ilusionista, Lanzador de cuchillos e Hipnotizador. Se juega contra la máquina o entre dos personas en la misma pantalla, en un tablero morado con piezas clásicas en silueta. Muestra los movimientos legales y explica cada pieza.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css"><link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2e2145"><link rel="apple-touch-icon" href="apple-touch-icon.png"><style>
+header .ctl,#promo,#motor,#info,aside .row,.legend,.zone:has(#ready),#tab-acc a{display:none!important}
+#board{pointer-events:none}
+#rep textarea{width:100%;box-sizing:border-box;min-height:8em;font:inherit;font-size:.85rem;background:var(--card);color:var(--ink);border:1px solid var(--d);border-radius:6px;padding:6px}
+#rep div{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+#rep input[type=range]{width:100%}
+</style></head><body>
+<div id="toasts" aria-hidden="true"></div>
+<main>
+<header><h1><img src="logo-blanco.svg" alt="" width="48" height="48" style="vertical-align:middle;margin-right:10px">Ajedrez Arcano</h1><a href="index.html" style="color:inherit">← Inicio</a><p id="status" role="status"></p><div class="ctl"><div class="duelo"><div class="campo"><span id="mode-rot">Ejército blanco</span><select id="mode" hidden><option value="cyber" selected>Ciberamenazas</option><option value="kitchen">Cocina</option><option value="mafia">Mafia</option><option value="bugs">Insectos</option><option value="pirates">Piratas</option><option value="sports">Deportes</option><option value="cold">Guerra fría</option><option value="billar">Billar</option><option value="egipto">Egipto</option><option value="opera">Ópera gótica</option><option value="circo">Circo</option><option value="propio">Mi ejército</option></select></div><div class="centro"><button type="button" id="swap" title="Intercambiar ejércitos" aria-label="Intercambiar ejércitos">VS<small>⇄</small></button><button type="button" id="azar" hidden title="Ejércitos al azar (empieza partida nueva)" aria-label="Ejércitos al azar, empieza partida nueva">🎲</button><p id="choque" aria-live="polite"></p><button type="button" id="crear" hidden></button></div><div class="campo"><span id="foe-rot">Ejército negro</span><select id="foe" hidden><option value="cyber">Ciberamenazas</option><option value="kitchen">Cocina</option><option value="mafia">Mafia</option><option value="bugs">Insectos</option><option value="pirates" selected>Piratas</option><option value="sports">Deportes</option><option value="cold">Guerra fría</option><option value="billar">Billar</option><option value="egipto">Egipto</option><option value="opera">Ópera gótica</option><option value="circo">Circo</option><option value="propio">Mi ejército</option></select></div></div><fieldset class="rivales"><legend>Rival</legend><label><input type="radio" name="rival-op" value="0"><span class="chip-rival">2 jugadores</span></label><label><input type="radio" name="rival-op" value="1"><span class="chip-rival">Fácil</span></label><label><input type="radio" name="rival-op" value="2"><span class="chip-rival">Media</span></label><label><input type="radio" name="rival-op" value="3"><span class="chip-rival">Difícil</span></label><label><input type="radio" name="rival-op" value="4"><span class="chip-rival">IA vs IA</span></label></fieldset><div id="ia" hidden><fieldset class="seg"><legend>Ritmo</legend><label><input type="radio" name="ritmo" value="1500"><span>Lento</span></label><label><input type="radio" name="ritmo" value="700" checked><span>Normal</span></label><label><input type="radio" name="ritmo" value="150"><span>Rápido</span></label></fieldset><button type="button" class="ficha" id="pausa">⏸ Pausar</button><span class="ajuste"><button type="button" class="ficha" id="personalizar" aria-expanded="false" aria-controls="bandos" aria-label="Niveles de cada bando" title="Niveles de cada bando">⚙</button><div id="bandos" hidden><fieldset class="seg"><legend>Blancas</legend><label><input type="radio" name="ia-w" value="1"><span>Fácil</span></label><label><input type="radio" name="ia-w" value="2" checked><span>Media</span></label><label><input type="radio" name="ia-w" value="3"><span>Difícil</span></label></fieldset><fieldset class="seg"><legend>Negras</legend><label><input type="radio" name="ia-b" value="1"><span>Fácil</span></label><label><input type="radio" name="ia-b" value="2" checked><span>Media</span></label><label><input type="radio" name="ia-b" value="3"><span>Difícil</span></label></fieldset></div></span></div><select id="rival" hidden><option value="0">Otra persona</option><option value="1">Máquina fácil</option><option value="2" selected>Máquina media</option><option value="3">Máquina difícil</option><option value="4">IA contra IA</option></select></div></header>
+<div class="col"><div class="marco"><div class="filas" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div id="board" aria-label="Tablero"></div><div class="cols" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div><div class="legend"><span title="Casilla a la que puede ir la pieza elegida"><i class="m mover"></i>Mover</span><span title="Pieza que puede capturar"><i class="m capturar"></i>Capturar</span><span title="Pieza con la que puede cambiar de lugar"><i class="m intercambiar"></i>Intercambiar</span><span title="Casillas que ataca la pieza rival señalada"><i class="m amenaza"></i>Amenaza rival</span></div></div>
+<aside>
+<div id="promo"></div>
+<section class="zone" id="motor"><div class="motor-cab"><b>Predicción del motor</b><button type="button" class="enlace" id="motor-ver">Ocultar</button></div><div id="motor-cuerpo"><div class="barra"><i id="barra-w"></i></div><b id="motor-valor"></b><p id="motor-jugada" aria-live="polite"></p><small>Calcula como ajedrez normal: ignora los poderes.</small></div></section>
+<div id="info"></div>
+<section class="zone"><b>Puedes usar ahora</b><div id="ready"></div></section>
+
+
+
+
+
+<div class="row"><button class="t main" id="new">✦ Partida nueva</button><button class="t" id="undo">↶ Deshacer jugada</button><button class="t" id="mute"></button><button type="button" class="t" id="enfoque" aria-pressed="false">⛶ Sin distracciones</button><button type="button" class="t" id="probar">🧪 Probar piezas</button><a class="t" href="torneo.html" style="text-decoration:none;text-align:center;box-sizing:border-box">🏆 Torneo</a></div><details class="zone" open><summary>Habilidades activadas</summary><ul id="log" aria-live="polite"></ul></details></aside>
+</main>
+<script src="dibujos.js"></script>
+<script src="juego.js"></script>
+<script src="redibujos.js"></script>
+<script src="escudos.js"></script>
+<script src="ejercito.js"></script>
+<script src="menu.js"></script>
+<script src="giro.js"></script>
+<script src="tablatura.js"></script>
+<script src="reproductor.js"></script>
+<script src="mp4-muxer.js"></script>
+<script src="video.js"></script>
+<script>/* ejército elegido en la portada: ?ejercito=egipto */
+(()=>{const e=new URLSearchParams(location.search).get('ejercito'),m=document.getElementById('mode');
+if(!e||![...m.options].some(o=>o.value==e))return;m.value=e;
+['mode','foe'].forEach(i=>document.getElementById(i).dispatchEvent(new Event('repintar')));
+m.dispatchEvent(new Event('change'));
+const n=new URLSearchParams(location.search).get('rival'),r=document.getElementById('rival');
+if(['1','2','3'].includes(n)){r.value=n;r.dispatchEvent(new Event('change'));document.querySelector(`[name="rival-op"][value="${n}"]`)?.click()}})();</script>
+<style>/* la partida se viste como la portada, según el ejército blanco */
+html[data-tema]{background:#050308}
+html[data-tema] body{background:none}
+.tema-deco{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+/* media pantalla para cada ejército, fundidas en el centro */
+.tema-deco .lado{position:absolute;inset:0;overflow:hidden}
+.tema-deco .lado.w{background:color-mix(in srgb,var(--ac) 8%,#050308);-webkit-mask-image:linear-gradient(90deg,#000 42%,transparent 58%);mask-image:linear-gradient(90deg,#000 42%,transparent 58%)}
+.tema-deco .lado.b{background:color-mix(in srgb,var(--rival) 8%,#050308);-webkit-mask-image:linear-gradient(90deg,transparent 42%,#000 58%);mask-image:linear-gradient(90deg,transparent 42%,#000 58%)}
+.tema-deco img{position:absolute}
+.tema-deco .fondo{left:0;bottom:34%;width:100%;height:66%;opacity:.8}
+.tema-deco .circulo{left:50%;top:50%;width:min(95vw,95svh);translate:-50% -50%;opacity:.6;animation:deco-gira 90s linear infinite}
+.tema-deco .suelo{left:0;bottom:0;width:100%;height:36%;opacity:.85}
+.tema-deco .columna{bottom:0;height:92%;max-width:20vw;object-fit:contain;object-position:bottom;opacity:.95}
+.tema-deco .lado.w .columna{left:0}.tema-deco .lado.b .columna{right:0}
+@media(max-width:1100px){.tema-deco .columna{opacity:.3}}
+@keyframes deco-gira{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.tema-deco .circulo{animation:none}}
+html[data-tema] header h1,html[data-tema] .zone>b,html[data-tema] .motor-cab>b{font-family:'Grenze Gotisch',serif;font-weight:600;color:var(--ac)}
+html[data-tema] .zone>b,html[data-tema] .motor-cab>b{font-size:1.35rem}
+html[data-tema] button.t,html[data-tema] a.t{border-radius:14px}
+html[data-tema] .zone,html[data-tema] #info{border-color:color-mix(in srgb,var(--ac) 35%,transparent);border-radius:16px}
+html[data-tema] #board{border-color:var(--ac);box-shadow:0 0 34px color-mix(in srgb,var(--ac) 40%,transparent)}
+/* turno y rótulos con el color de cada bando */
+html[data-tema] #status[data-turno=w]{border-color:var(--ac);box-shadow:0 0 12px var(--ac)}
+html[data-tema] #status[data-turno=b]{border-color:var(--rival);box-shadow:0 0 12px var(--rival)}
+html[data-tema] #mode-rot{color:var(--ac);font-weight:700}
+html[data-tema] #foe-rot{color:var(--rival);font-weight:700}
+html[data-tema] .pred svg{fill:color-mix(in srgb,var(--ac) 72%,#000);stroke:color-mix(in srgb,var(--ac) 72%,#000);opacity:.85}
+/* botones compactos en rejilla */
+html[data-tema] body:not(.enfoque) aside .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html[data-tema] body:not(.enfoque) aside .row .t{min-height:40px;padding:6px 4px;font-size:.82rem;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center;gap:4px}
+html[data-tema] body:not(.enfoque) aside .row .t[style*="display: none"]{display:none!important}
+/* la predicción del motor tiñe el tablero: blancas desde abajo, negras desde arriba */
+@property --pct{syntax:'<percentage>';inherits:true;initial-value:50%}
+#board.medido{position:relative;--pct:50%;transition:--pct .6s}
+#board.medido::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--ac) 38%,transparent) calc(var(--pct) - 2px),#fff calc(var(--pct) - 2px) calc(var(--pct) + 2px),color-mix(in srgb,var(--rival,#55a8ff) 38%,transparent) calc(var(--pct) + 2px))}
+#board.medido .p{z-index:2}
+.enfoque #board.medido::after{display:none}
+@media(prefers-reduced-motion:reduce){#board.medido{transition:none}}
+</style>
+<script>(()=>{if(new URLSearchParams(location.search).has('solo'))return;
+/* [color, fondo, carpeta de decorado] */
+const T={circo:['#ff4d6d','#3a0f2e'],opera:['#d9a6b8','#2a0f24'],egipto:['#f0b030','#4a2a08','egipto'],cyber:['#2fe0c8','#0b2b3c','cyber'],kitchen:['#ff6a45','#471024','cocina'],pirates:['#55a8ff','#0d2946','piratas'],mafia:['#ff5d74','#43101c'],bugs:['#a6d84a','#22360c','insectos'],sports:['#4fe09a','#0c3a28'],cold:['#a9bbe0','#1f2840'],billar:['#f0c468','#0b3a2e'],propio:['#e8a317','#2e2145']};
+const h=document.documentElement,deco=document.createElement('div');deco.className='tema-deco';deco.setAttribute('aria-hidden','true');document.body.prepend(deco);
+let actual;
+const vestir=()=>{const id=document.getElementById('mode').value,rv=document.getElementById('foe').value,clave=id+' '+rv;if(clave==actual||!T[id]||!T[rv])return;actual=clave;const[c,f]=T[id];
+ h.style.setProperty('--rival',T[rv][0]);h.style.setProperty('--fr',T[rv][1]);
+ h.dataset.theme='dark';h.dataset.tema=id;
+ for(const[k,v]of Object.entries({'--ac':c,'--f':f,'--bg':'#07040d','--card':'#140d1e','--l':`color-mix(in srgb,${c} 22%,#e6dfec)`,'--d':`color-mix(in srgb,${c} 42%,#22182e)`}))h.style.setProperty(k,v);
+ const carpetas={cyber:'cyber',kitchen:'cocina',mafia:'mafia',bugs:'insectos',pirates:'piratas',circo:'circo',sports:'sports',cold:'cold',billar:'billar',egipto:'egipto',opera:'opera'};
+ const lado=(bando,ej,color)=>{const d=carpetas[ej],img=(clase,n)=>`<img class="${clase}" src="img/${d||'piratas'}/${n}.svg" alt="">`;
+  /* el fondo de La cocina son vapores que aquí parecen manchas; Mi ejército solo tiene suelo */
+  return`<div class="lado ${bando}">`+(d?(d=='cocina'?'':img('fondo','fondo'))+img('circulo','circulo')+img('suelo','suelo')+img('columna',bando=='w'?'decor-izq':'decor-der'):`<img class="suelo" data-color="${color}" alt="" hidden>`)+'</div>'};
+ deco.innerHTML=lado('w',id,c)+lado('b',rv,T[rv][0]);
+ /* sin escenario propio: el suelo de Piratas pintado con su color */
+ deco.querySelectorAll('[data-color]').forEach(i=>fetch('img/piratas/suelo.svg').then(r=>r.ok?r.text():Promise.reject()).then(s=>{i.src='data:image/svg+xml,'+encodeURIComponent(s.replaceAll('#55a8ff',i.dataset.color));i.hidden=false}).catch(()=>{}))};
+['change','click'].forEach(t=>document.addEventListener(t,()=>setTimeout(vestir),true));
+addEventListener('load',vestir);vestir();
+const tablero=document.getElementById('board'),barra=document.getElementById('barra-w'),motor=document.getElementById('motor-cuerpo');
+/* casilla para teñir o no; entre dos ejércitos iguales no hay nada que distinguir */
+const opcion=document.createElement('label');opcion.style.cssText='display:flex;gap:6px;align-items:center;margin-top:8px;font-size:.9rem;cursor:pointer';
+opcion.innerHTML='<input type="checkbox" id="tinte"><span></span>';motor.append(opcion);
+const tinte=opcion.firstChild;let quiere=true;try{quiere=localStorage.getItem('tablero-color')!='0'}catch(e){}
+const medir=()=>{const espejo=document.getElementById('mode').value==document.getElementById('foe').value;
+ tinte.disabled=espejo;tinte.checked=quiere&&!espejo;opcion.style.opacity=espejo?'.55':'';
+ opcion.lastChild.textContent=espejo?'Tablero de colores (no con ejércitos iguales)':'Tablero de colores';
+ tablero.classList.toggle('medido',tinte.checked&&!motor.hidden&&!!barra.style.width);if(barra.style.width)tablero.style.setProperty('--pct',barra.style.width)};
+tinte.onchange=()=>{quiere=tinte.checked;try{localStorage.setItem('tablero-color',quiere?'1':'0')}catch(e){}medir()};
+['change','click'].forEach(t=>document.addEventListener(t,()=>setTimeout(medir),true));addEventListener('load',medir);
+const ojo=new MutationObserver(medir);ojo.observe(barra,{attributeFilter:['style']});ojo.observe(motor,{attributeFilter:['hidden']});medir()})();</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body></html>
